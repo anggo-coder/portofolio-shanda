@@ -109,5 +109,47 @@ export const previewData = {
       tools: ['[Contoh] Illustrator', '[Contoh] Procreate'],
       visual: 'tumbuh'
     }
-  ]
+  ],
+  contact: {
+    title: '[Contoh] Mari berbincang',
+    invitation: '[Contoh] Punya ide untuk dikerjakan bersama? Kirim pesan atau pilih kanal yang paling nyaman.',
+    channels: [
+      {
+        label: '[Contoh] Email',
+        value: '[Contoh] halo@example.com',
+        href: 'mailto:halo@example.com'
+      },
+      {
+        label: '[Contoh] Instagram',
+        value: '[Contoh] Tautan profil contoh',
+        href: 'https://www.instagram.com/'
+      },
+      {
+        label: '[Contoh] LinkedIn',
+        value: '[Contoh] Tautan profil contoh',
+        href: 'https://www.linkedin.com/'
+      }
+    ],
+    lanyard: {
+      label: '[Contoh] Kartu identitas',
+      name: '[Contoh] Aulia Shanda',
+      role: '[Contoh] Desainer visual dan web',
+      note: '[Contoh] Terbuka untuk kolaborasi'
+    },
+    form: {
+      nameLabel: '[Contoh] Nama',
+      namePlaceholder: '[Contoh] Nama Anda',
+      emailLabel: '[Contoh] Email',
+      emailPlaceholder: '[Contoh] nama@example.com',
+      messageLabel: '[Contoh] Pesan',
+      messagePlaceholder: '[Contoh] Ceritakan rencana kolaborasi',
+      previewNote: '[Contoh] Formulir ini hanya simulasi pratinjau dan tidak mengirim pesan.',
+      submitLabel: '[Contoh] Kirim pesan simulasi',
+      successMessage: '[Contoh] Pesan simulasi berhasil dikirim.'
+    },
+    footer: {
+      text: '[Contoh] Pratinjau portofolio Aulia Shanda.',
+      backToTop: '[Contoh] Kembali ke atas'
+    }
+  }
 };

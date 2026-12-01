@@ -5,6 +5,7 @@ import Hero from './components/Hero';
 import Profile from './components/Profile';
 import Roadmap from './components/Roadmap';
 import Works from './components/Works';
+import Contact from './components/Contact';
 
 export function App() {
   useEffect(() => {
@@ -26,9 +27,7 @@ export function App() {
         <Profile />
         <Roadmap />
         <Works />
-        <section id="kontak">
-          <h2>[Contoh] Kontak</h2>
-        </section>
+        <Contact />
       </main>
     </>
   );

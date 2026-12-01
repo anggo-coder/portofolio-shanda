@@ -24,7 +24,19 @@
 .secondary-button {
   background: transparent;
   border: 1px solid var(--color-glass-border);
-  color: var(--color-glass);
+  color: var(--color-text);
   padding: 0.5rem 1rem;
   border-radius: var(--radius-arch);
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 2.75rem;
+  margin: var(--space-2);
+}
+
+.primary-button:focus-visible,
+.secondary-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
