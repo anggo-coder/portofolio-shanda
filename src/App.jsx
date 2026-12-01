@@ -1,33 +1,38 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { initScroll } from './lib/scroll';
-import './styles/base.css';
+import Nav from './components/Nav';
+import Hero from './components/Hero';
+import Profile from './components/Profile';
 
 export function App() {
   useEffect(() => {
-    const { destroy } = initScroll();
+    const scroller = initScroll();
     return () => {
-      destroy();
+      if (typeof scroller === 'function') {
+        scroller();
+      } else {
+        scroller?.destroy?.();
+      }
     };
   }, []);
 
   return (
-    <main>
-      <section id="hero">
-        <h1>Hero Section [Contoh]</h1>
-      </section>
-      <section id="profil">
-        <h2>Profil Section [Contoh]</h2>
-      </section>
-      <section id="roadmap">
-        <h2>Roadmap Section [Contoh]</h2>
-      </section>
-      <section id="karya">
-        <h2>Karya Section [Contoh]</h2>
-      </section>
-      <section id="kontak">
-        <h2>Kontak Section [Contoh]</h2>
-      </section>
-    </main>
+    <>
+      <Nav />
+      <main>
+        <Hero />
+        <Profile />
+        <section id="roadmap">
+          <h2>[Contoh] Roadmap</h2>
+        </section>
+        <section id="karya">
+          <h2>[Contoh] Karya</h2>
+        </section>
+        <section id="kontak">
+          <h2>[Contoh] Kontak</h2>
+        </section>
+      </main>
+    </>
   );
 }
 
