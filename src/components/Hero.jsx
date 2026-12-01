@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { previewData } from '../data/previewData';
 import { scrollToId } from '../lib/scroll';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Hero.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const Hero = () => {
   const sectionRef = useRef(null);
@@ -14,28 +17,84 @@ const Hero = () => {
       return undefined;
     }
 
-    const ctx = gsap.context(() => {
-      const intro = gsap.timeline({ defaults: { ease: 'power2.out' } });
+    const context = gsap.context(() => {
+      gsap.to('.hero-copy', {
+        y: -40,
+        opacity: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
 
-      intro.from('.hero-title', { opacity: 0, y: 24, duration: 0.65 })
-        .from('.hero-subtitle', { opacity: 0, y: 18, duration: 0.5 }, '-=0.35')
-        .from('.hero-actions > *', { opacity: 0, y: 12, duration: 0.4, stagger: 0.08 }, '-=0.25');
+      gsap.to('.hero-visual-motion', {
+        y: 40,
+        opacity: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
     }, sectionRef);
 
-    return () => ctx.revert();
+    return () => context.revert();
   }, [reducedMotion]);
 
   return (
     <section className='hero' id='hero' ref={sectionRef}>
-      <h1 className='hero-title'>{previewData.hero.title}</h1>
-      <h2 className='hero-subtitle'>{previewData.hero.subtitle}</h2>
-      <div className='hero-actions'>
-        <button className='primary-button' onClick={() => scrollToId('karya')}>
-          {previewData.hero.primaryButton}
-        </button>
-        <button className='secondary-button' onClick={() => scrollToId('kontak')}>
-          {previewData.hero.secondaryButton}
-        </button>
+      <div className='hero-copy'>
+        <h1 className='hero-title'>{previewData.hero.title}</h1>
+        <p className='hero-subtitle'>{previewData.hero.subtitle}</p>
+        <div className='hero-actions'>
+          <button className='primary-button' onClick={() => scrollToId('karya')}>
+            {previewData.hero.primaryButton}
+          </button>
+          <button className='secondary-button' onClick={() => scrollToId('kontak')}>
+            {previewData.hero.secondaryButton}
+          </button>
+        </div>
+      </div>
+      <div className='hero-visual-motion'>
+        <figure className='hero-visual'>
+          <svg
+            className='hero-illustration'
+            viewBox='0 0 480 360'
+            aria-hidden='true'
+            focusable='false'
+          >
+            <path
+              d='M64 310V190C64 96 142 30 240 30s176 66 176 160v120'
+              fill='none'
+              stroke='var(--color-accent)'
+              strokeWidth='24'
+              strokeLinecap='round'
+            />
+            <path
+              d='M120 310V194c0-63 49-108 120-108s120 45 120 108v116'
+              fill='none'
+              stroke='var(--color-accent-2)'
+              strokeWidth='12'
+              strokeLinecap='round'
+            />
+            <circle cx='240' cy='204' r='66' fill='var(--color-surface)' />
+            <rect
+              x='205'
+              y='169'
+              width='70'
+              height='70'
+              rx='18'
+              fill='var(--color-accent)'
+              transform='rotate(45 240 204)'
+            />
+          </svg>
+          <figcaption>[Contoh] Visual Utama</figcaption>
+        </figure>
       </div>
     </section>
   );

@@ -40,7 +40,7 @@ function Contact() {
             </svg>
             <article className={reducedMotion ? 'contact-badge' : 'contact-badge contact-badge--animate'}>
               <p className="contact-badge-label">{contact.lanyard.label}</p>
-              <div className="contact-badge-mark" aria-hidden="true">AS</div>
+              <div className="contact-badge-mark" aria-hidden="true">[Contoh] AS</div>
               <h3>{contact.lanyard.name}</h3>
               <p>{contact.lanyard.role}</p>
               <p className="contact-badge-note">{contact.lanyard.note}</p>
