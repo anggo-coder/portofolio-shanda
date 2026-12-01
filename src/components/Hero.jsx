@@ -12,6 +12,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Hero = () => {
   const sectionRef = useRef(null);
+  const copyRef = useRef(null);
+  const visualRef = useRef(null);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -20,24 +22,27 @@ const Hero = () => {
     }
 
     const context = gsap.context(() => {
-      gsap.from('.hero-copy', {
-        y: 20,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power2.out',
-      });
-
-      gsap.to('.hero-visual-motion', {
-        y: -24,
-        opacity: 0.8,
-        ease: 'none',
+      const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
+          start: 'top top',
+          end: 'bottom bottom',
           scrub: true
         }
       });
+
+      timeline.fromTo(
+        visualRef.current,
+        { scale: 1.14 },
+        { scale: 1, duration: 1, ease: 'none' },
+        0
+      );
+      timeline.fromTo(
+        copyRef.current,
+        { y: 24, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.7, ease: 'none' },
+        0.18
+      );
     }, sectionRef);
 
     return () => context.revert();
@@ -45,29 +50,31 @@ const Hero = () => {
 
   return (
     <section className='hero' id='hero' ref={sectionRef}>
-      <div className='hero-copy'>
-        <h1 className='hero-title'>{portfolioData.hero.title}</h1>
-        <p className='hero-subtitle'>{portfolioData.hero.subtitle}</p>
-        <div className='hero-actions'>
-          <button className='primary-button' onClick={() => scrollToId('karya')}>
-            <FolderOpen aria-hidden='true' size={18} />
-            {portfolioData.hero.primaryButton}
-          </button>
-          <button className='secondary-button' onClick={() => scrollToId('kontak')}>
-            <Mail aria-hidden='true' size={18} />
-            {portfolioData.hero.secondaryButton}
-          </button>
+      <div className='hero-stage'>
+        <div className='hero-copy' ref={copyRef}>
+          <h1 className='hero-title'>{portfolioData.hero.title}</h1>
+          <p className='hero-subtitle'>{portfolioData.hero.subtitle}</p>
+          <div className='hero-actions'>
+            <button className='primary-button' type='button' onClick={() => scrollToId('karya')}>
+              <FolderOpen aria-hidden='true' size={18} />
+              {portfolioData.hero.primaryButton}
+            </button>
+            <button className='secondary-button' type='button' onClick={() => scrollToId('kontak')}>
+              <Mail aria-hidden='true' size={18} />
+              {portfolioData.hero.secondaryButton}
+            </button>
+          </div>
         </div>
-      </div>
-      <div className='hero-visual-motion'>
-        <ImageFrame
-          className='hero-visual'
-          image={portfolioData.images.profileCover}
-          alt={portfolioData.images.profileCover.alt}
-          fallbackLabel={portfolioData.images.profile.fallbackLabel}
-          caption={portfolioData.hero.visualLabel}
-          priority
-        />
+        <div className='hero-visual-motion' ref={visualRef}>
+          <ImageFrame
+            className='hero-visual'
+            image={portfolioData.images.profileCover}
+            alt={portfolioData.images.profileCover.alt}
+            fallbackLabel={portfolioData.images.profile.fallbackLabel}
+            caption={portfolioData.hero.visualLabel}
+            priority
+          />
+        </div>
       </div>
     </section>
   );

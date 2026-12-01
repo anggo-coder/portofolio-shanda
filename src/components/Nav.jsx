@@ -73,6 +73,7 @@ const Nav = () => {
           <button
             className='nav-contact'
             type='button'
+            aria-label='Hubungi Aulia'
             onClick={() => handleNavigate('kontak')}
           >
             <Mail aria-hidden='true' size={17} />
@@ -82,6 +83,7 @@ const Nav = () => {
         <ul
           className={`nav-links${menuOpen ? ' is-open' : ''}`}
           id='primary-navigation'
+          aria-label='Bagian halaman'
         >
           {portfolioData.nav.links.map((link) => (
             <li key={link.id}>

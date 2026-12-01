@@ -2,16 +2,39 @@
   display: block;
   width: 100%;
   min-height: auto;
-  padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 7vw, 7rem);
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 7vw, 7rem);
 }
 
 .roadmap-heading {
-  max-width: 42rem;
-  margin: 0 auto clamp(2.5rem, 6vw, 4.5rem);
+  max-width: 50rem;
+  margin: 0 auto clamp(2rem, 5vw, 3.5rem);
   text-align: center;
 }
 
-.roadmap-kicker,
+.roadmap-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+.roadmap-group {
+  display: block;
+  min-height: auto;
+  min-width: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+}
+
+.roadmap-group-title {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
 .roadmap-period {
   color: var(--color-accent);
   font-size: 0.875rem;
@@ -25,7 +48,8 @@
 
 .roadmap-heading > p:last-child,
 .roadmap-summary,
-.roadmap-detail {
+.roadmap-detail,
+.roadmap-empty {
   color: var(--color-text-muted);
   line-height: 1.7;
 }
@@ -34,8 +58,7 @@
   position: relative;
   display: grid;
   gap: var(--space-4);
-  max-width: 54rem;
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -74,7 +97,7 @@
   background: var(--color-glass);
 }
 
-.roadmap-card h3 {
+.roadmap-card h4 {
   margin: var(--space-2) 0;
   font-family: var(--font-heading);
   font-size: clamp(1.25rem, 3vw, 1.75rem);
@@ -95,28 +118,25 @@
 }
 
 .roadmap-empty {
-  max-width: 54rem;
-  margin: 0 auto;
-  color: var(--color-text-muted);
+  min-height: 8rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-arch);
+  background: var(--color-glass);
 }
 
-@media (min-width: 52rem) {
-  .roadmap-item:nth-child(even) {
-    margin-left: 4rem;
-  }
-}
-
-@media (max-width: 36rem) {
+@media (max-width: 44rem) {
   .roadmap {
-    padding-block: 4rem;
+    padding-block: 3.5rem;
+  }
+
+  .roadmap-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
   }
 
   .roadmap-list {
     gap: var(--space-3);
-  }
-
-  .roadmap-card {
-    border-radius: 1.125rem;
   }
 }
 

@@ -11,6 +11,10 @@ function Roadmap() {
   const sectionRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const { roadmap } = portfolioData;
+  const groups = [
+    { id: 'education', ...roadmap.education },
+    { id: 'achievements', ...roadmap.achievements }
+  ];
 
   useEffect(() => {
     if (reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -19,7 +23,7 @@ function Roadmap() {
 
     const context = gsap.context(() => {
       gsap.fromTo(
-        '.roadmap-card',
+        '.roadmap-card, .roadmap-empty',
         { opacity: 0, y: 20 },
         {
           opacity: 1,
@@ -28,7 +32,7 @@ function Roadmap() {
           stagger: 0.14,
           ease: 'power2.out',
           scrollTrigger: {
-            trigger: '.roadmap-list',
+            trigger: '.roadmap-columns',
             start: 'top 85%',
             once: true
           }
@@ -42,27 +46,33 @@ function Roadmap() {
   return (
     <section id="roadmap" className="roadmap" ref={sectionRef}>
       <header className="roadmap-heading">
-        <p className="roadmap-kicker">{roadmap.kicker}</p>
         <h2>{roadmap.title}</h2>
         <p>{roadmap.introduction}</p>
       </header>
-      {roadmap.items.length ? (
-        <ol className="roadmap-list" aria-label="Pendidikan dan pengalaman">
-          {roadmap.items.map((step) => (
-            <li className="roadmap-item" key={step.id}>
-              <span className="roadmap-marker" aria-hidden="true" />
-              <article className="roadmap-card">
-                <p className="roadmap-period">{step.period}</p>
-                <h3>{step.title}</h3>
-                <p className="roadmap-summary">{step.summary}</p>
-                <p className="roadmap-detail">{step.detail}</p>
-              </article>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p className="roadmap-empty">Informasi pendidikan dan pengalaman belum tersedia.</p>
-      )}
+      <div className="roadmap-columns">
+        {groups.map((group) => (
+          <section className="roadmap-group" key={group.id} aria-labelledby={`roadmap-${group.id}`}>
+            <h3 id={`roadmap-${group.id}`} className="roadmap-group-title">{group.title}</h3>
+            {group.items.length ? (
+              <ol className="roadmap-list" aria-label={group.title}>
+                {group.items.map((step) => (
+                  <li className="roadmap-item" key={step.id}>
+                    <span className="roadmap-marker" aria-hidden="true" />
+                    <article className="roadmap-card">
+                      <p className="roadmap-period">{step.period}</p>
+                      <h4>{step.title}</h4>
+                      <p className="roadmap-summary">{step.summary}</p>
+                      <p className="roadmap-detail">{step.detail}</p>
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="roadmap-empty">{group.emptyMessage}</p>
+            )}
+          </section>
+        ))}
+      </div>
     </section>
   );
 }

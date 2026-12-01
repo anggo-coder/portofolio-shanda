@@ -1,13 +1,21 @@
 .hero {
-  display: grid;
+  display: block;
   width: 100%;
-  min-height: auto;
+  min-height: 138svh;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1.25rem, 7vw, 7rem);
+}
+
+.hero-stage {
+  position: sticky;
+  top: 4rem;
+  display: grid;
+  min-height: calc(100svh - 4rem);
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.9fr);
   align-items: center;
   gap: clamp(2rem, 7vw, 6rem);
   max-width: 82rem;
-  margin: clamp(1.5rem, 5vw, 4rem) auto;
-  padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 7vw, 7rem);
+  margin: 0 auto;
 }
 
 .hero-copy {
@@ -80,6 +88,7 @@
   min-width: 0;
   display: grid;
   justify-items: center;
+  transform-origin: center;
 }
 
 .hero-visual {
@@ -108,35 +117,68 @@
 
 @media (max-width: 48rem) {
   .hero {
+    min-height: 138svh;
+    padding-block: 1rem;
+  }
+
+  .hero-stage {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    margin-block: 1rem;
-    padding-block: 1.5rem;
+    grid-template-rows: auto auto;
+    justify-items: center;
+    gap: var(--space-3);
+    padding-block: 0.5rem;
+    text-align: center;
+  }
+
+  .hero-copy {
+    width: min(100%, 36rem);
   }
 
   .hero-title {
     max-width: 14ch;
+    margin-inline: auto;
+    font-size: clamp(2.125rem, 10vw, 3.5rem);
+  }
+
+  .hero-subtitle {
+    margin-top: var(--space-3);
+  }
+
+  .hero-actions {
+    justify-content: center;
+    margin-top: var(--space-3);
   }
 
   .hero-visual {
-    width: min(100%, 22rem);
-    min-height: 18rem;
+    width: min(100%, 15rem);
+    min-height: 0;
+    aspect-ratio: 1 / 1.05;
   }
 }
 
 @media (max-width: 38rem) {
-  .hero-actions {
-    flex-direction: column;
-    align-items: flex-start;
+  .hero-stage {
+    gap: var(--space-2);
   }
 
   .primary-button,
   .secondary-button {
-    width: min(100%, 22rem);
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero {
+    min-height: auto;
+  }
+
+  .hero-stage {
+    position: relative;
+    top: auto;
+    min-height: auto;
+  }
+
   .primary-button,
   .secondary-button {
     transition: none;

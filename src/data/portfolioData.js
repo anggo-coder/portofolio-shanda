@@ -22,6 +22,7 @@ export const portfolioData = {
     links: [
       { id: 'hero', label: 'Beranda' },
       { id: 'profil', label: 'Profil' },
+      { id: 'roadmap', label: 'Pendidikan' },
       { id: 'karya', label: 'Karya' },
       { id: 'kontak', label: 'Kontak' }
     ]
@@ -43,18 +44,25 @@ export const portfolioData = {
     ]
   },
   roadmap: {
-    kicker: 'Pendidikan',
-    title: 'Latar pendidikan',
-    introduction: 'Informasi pendidikan Aulia Shanda.',
-    items: [
-      {
-        id: 'ilmu-komunikasi',
-        period: 'Angkatan 2024',
-        title: 'Ilmu Komunikasi',
-        summary: 'UPN Veteran Jawa Timur',
-        detail: 'Menempuh studi Ilmu Komunikasi di UPN Veteran Jawa Timur.'
-      }
-    ]
+    title: 'Pendidikan dan Log Prestasi',
+    introduction: 'Riwayat pendidikan dan catatan prestasi Aulia Shanda.',
+    education: {
+      title: 'Pendidikan',
+      items: [
+        {
+          id: 'ilmu-komunikasi',
+          period: 'Angkatan 2024',
+          title: 'Ilmu Komunikasi',
+          summary: 'UPN Veteran Jawa Timur',
+          detail: 'Menempuh studi Ilmu Komunikasi di UPN Veteran Jawa Timur.'
+        }
+      ]
+    },
+    achievements: {
+      title: 'Log Prestasi',
+      items: [],
+      emptyMessage: 'Belum ada catatan prestasi untuk ditampilkan.'
+    }
   },
   works: {
     kicker: 'Portofolio',
