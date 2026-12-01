@@ -1,6 +1,18 @@
 .hero {
-  background: var(--gradient-sky);
-  padding: 2rem;
+  min-height: calc(100svh - 2rem);
+  min-height: calc(100dvh - 2rem);
+  margin: 1rem;
+  padding: clamp(2rem, 7vw, 6rem) clamp(1.25rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-arch);
+  background: var(--glow-blue);
+  background-color: var(--color-glass);
   text-align: center;
 }
 
@@ -10,33 +22,53 @@
 }
 
 .hero-subtitle {
+  max-width: 42rem;
   color: var(--color-text-muted);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-arch);
 }
 
 .primary-button {
   background: var(--color-accent);
   color: var(--color-on-accent);
-  padding: 0.5rem 1rem;
   border: none;
-  border-radius: var(--radius-arch);
 }
 
 .secondary-button {
   background: transparent;
   border: 1px solid var(--color-glass-border);
   color: var(--color-text);
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-arch);
-}
-
-.primary-button,
-.secondary-button {
-  min-height: 2.75rem;
-  margin: var(--space-2);
 }
 
 .primary-button:focus-visible,
 .secondary-button:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
+}
+
+@media (max-width: 38rem) {
+  .hero {
+    min-height: calc(100svh - 1rem);
+    min-height: calc(100dvh - 1rem);
+    margin: var(--space-2);
+    padding: clamp(2rem, 8svh, 4rem) 1.25rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: min(100%, 20rem);
+  }
 }

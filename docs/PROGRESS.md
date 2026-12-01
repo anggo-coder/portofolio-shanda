@@ -9,3 +9,4 @@ Berhenti di: (kosong)
 - 2026-12-01 Tugas 3 selesai: Roadmap dan Works.
 - 2026-12-01 Tugas 4 selesai: Contact, Lanyard Preview, validasi formulir simulasi, dan verifikasi akhir. Fase P siap ditinjau klien.
 - 2026-12-01 Revisi titik masuk diverifikasi: setiap section dirender sekali sesuai urutan dan Contact tampil; check:colors serta build lolos.
+- 2026-12-01 Revisi 2 Hero dan Profile: menghapus scrub ScrollTrigger Hero, menambah bingkai kaca/horizon responsif dan animasi masuk yang mematuhi reduced motion; menghapus animasi Profile yang sempat menyembunyikan kartu.
