@@ -1,5 +1,5 @@
 ﻿# PROGRESS
- Tugas berikutnya: Tugas 3
+Tugas berikutnya: Tugas 4
  Tugas 2 selesai: Nav, Hero, dan Profile telah diimplementasikan.
 Terakhir selesai: Tugas 1 (Fondasi)
 Berhenti di: (kosong)

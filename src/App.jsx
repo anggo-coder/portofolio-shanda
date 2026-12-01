@@ -3,6 +3,8 @@ import { initScroll } from './lib/scroll';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
 import Profile from './components/Profile';
+import Roadmap from './components/Roadmap';
+import Works from './components/Works';
 
 export function App() {
   useEffect(() => {
@@ -22,12 +24,8 @@ export function App() {
       <main>
         <Hero />
         <Profile />
-        <section id="roadmap">
-          <h2>[Contoh] Roadmap</h2>
-        </section>
-        <section id="karya">
-          <h2>[Contoh] Karya</h2>
-        </section>
+        <Roadmap />
+        <Works />
         <section id="kontak">
           <h2>[Contoh] Kontak</h2>
         </section>

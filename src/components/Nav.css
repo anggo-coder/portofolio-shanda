@@ -22,3 +22,39 @@
   color: inherit;
   font-size: 1rem;
 }
+
+.nav-links button:hover {
+  color: var(--color-accent);
+}
+
+.nav-links button:active {
+  transform: translateY(1px);
+}
+
+.nav-links button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 40rem) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .logo,
+  .nav-links {
+    flex: 1 1 100%;
+  }
+
+  .nav-links {
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .nav-links button {
+    min-height: 2.75rem;
+    padding: var(--space-2);
+    font-size: 0.875rem;
+  }
+}
