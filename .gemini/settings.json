@@ -1,0 +1,9 @@
+{
+  "contextFileName": "AGENTS.md",
+  "mcpServers": {
+    "codebase-memory-mcp": {
+      "command": "C:/Users/Rofiq/AppData/Local/Programs/codebase-memory-mcp/codebase-memory-mcp.exe",
+      "args": []
+    }
+  }
+}
