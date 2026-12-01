@@ -5,7 +5,7 @@ export const portfolioData = {
     profile: {
       src: `${imageDirectory}/aulia-shanda-profile.webp`,
       alt: 'Foto profil Aulia Shanda',
-      fallbackLabel: 'Foto profil Aulia Shanda belum tersedia.'
+      fallbackLabel: 'Contoh: foto Aulia Shanda belum tersedia.'
     },
     profileCover: {
       src: `${imageDirectory}/aulia-shanda-cover.webp`,

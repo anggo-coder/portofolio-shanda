@@ -1,5 +1,6 @@
 .roadmap {
   display: block;
+  width: 100%;
   min-height: auto;
   padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 7vw, 7rem);
 }
@@ -62,8 +63,8 @@
   height: 1.25rem;
   border: 0.25rem solid var(--color-bg);
   border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 1px var(--color-accent);
+  background: var(--color-accent-2);
+  box-shadow: 0 0 0 1px var(--color-accent-2);
 }
 
 .roadmap-card {
@@ -79,8 +80,24 @@
   font-size: clamp(1.25rem, 3vw, 1.75rem);
 }
 
+.roadmap-period {
+  margin: 0;
+  font-weight: 700;
+}
+
+.roadmap-summary {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
 .roadmap-detail {
   margin-top: var(--space-3);
+}
+
+.roadmap-empty {
+  max-width: 54rem;
+  margin: 0 auto;
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 52rem) {

@@ -46,19 +46,23 @@ function Roadmap() {
         <h2>{roadmap.title}</h2>
         <p>{roadmap.introduction}</p>
       </header>
-      <ol className="roadmap-list">
-        {roadmap.items.map((step) => (
-          <li className="roadmap-item" key={step.id}>
-            <span className="roadmap-marker" aria-hidden="true" />
-            <article className="roadmap-card">
-              <p className="roadmap-period">{step.period}</p>
-              <h3>{step.title}</h3>
-              <p className="roadmap-summary">{step.summary}</p>
-              <p className="roadmap-detail">{step.detail}</p>
-            </article>
-          </li>
-        ))}
-      </ol>
+      {roadmap.items.length ? (
+        <ol className="roadmap-list" aria-label="Pendidikan dan pengalaman">
+          {roadmap.items.map((step) => (
+            <li className="roadmap-item" key={step.id}>
+              <span className="roadmap-marker" aria-hidden="true" />
+              <article className="roadmap-card">
+                <p className="roadmap-period">{step.period}</p>
+                <h3>{step.title}</h3>
+                <p className="roadmap-summary">{step.summary}</p>
+                <p className="roadmap-detail">{step.detail}</p>
+              </article>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="roadmap-empty">Informasi pendidikan dan pengalaman belum tersedia.</p>
+      )}
     </section>
   );
 }

@@ -1,60 +1,151 @@
 .navbar {
   position: sticky;
-  top: 0;
-  background: var(--color-glass);
-  border-bottom: 1px solid var(--color-glass-border);
-  display: flex;
-  justify-content: space-between;
-  padding: 1rem;
+  top: var(--space-3);
   z-index: 1000;
+  width: min(calc(100% - 2.5rem), 76rem);
+  margin: var(--space-3) auto 0;
+  border: 1px solid var(--color-glass-border);
+  border-radius: var(--radius-arch);
+  background: var(--color-glass);
+  box-shadow: var(--shadow-nav);
+  backdrop-filter: blur(1rem);
+}
+
+.nav-inner {
+  display: flex;
+  min-height: 3.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.nav-logo {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  flex: 0 0 auto;
+  color: var(--color-text);
+  font: inherit;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.nav-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .nav-links {
   list-style: none;
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
 }
 
-.nav-links button {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: inherit;
-  font-size: 1rem;
+.nav-links button,
+.nav-logo,
+.nav-menu-toggle,
+.nav-contact {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.625rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font: inherit;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
-.nav-links button:hover {
+.nav-links button:hover,
+.nav-menu-toggle:hover {
+  background: var(--color-surface);
+}
+
+.nav-links button[aria-current='location'] {
+  border-color: var(--color-glass-border);
+  background: var(--color-surface);
   color: var(--color-accent);
 }
 
-.nav-links button:active {
+.nav-menu-toggle {
+  display: none;
+  background: transparent;
+}
+
+.nav-contact {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.nav-contact:hover {
+  background: var(--color-accent-strong);
+}
+
+.nav-links button:active,
+.nav-menu-toggle:active,
+.nav-contact:active {
   transform: translateY(1px);
 }
 
-.nav-links button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
-@media (max-width: 40rem) {
+@media (max-width: 48rem) {
   .navbar {
+    top: 0.5rem;
+    width: calc(100% - 1rem);
+    margin-top: 0.5rem;
+    border-radius: var(--radius-card);
+  }
+
+  .nav-inner {
     flex-wrap: wrap;
     gap: var(--space-2);
+    padding: var(--space-2);
   }
 
-  .logo,
+  .nav-logo {
+    margin-right: auto;
+  }
+
+  .nav-menu-toggle {
+    display: inline-flex;
+  }
+
   .nav-links {
+    display: none;
     flex: 1 1 100%;
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--color-glass-border);
+  }
+
+  .nav-links.is-open {
+    display: flex;
   }
 
   .nav-links {
-    flex-wrap: wrap;
-    gap: var(--space-1);
+    width: 100%;
   }
 
   .nav-links button {
-    min-height: 2.75rem;
-    padding: var(--space-2);
-    font-size: 0.875rem;
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links button,
+  .nav-logo,
+  .nav-menu-toggle,
+  .nav-contact {
+    transition: none;
+    transform: none;
   }
 }

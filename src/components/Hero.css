@@ -1,5 +1,7 @@
 .hero {
   display: grid;
+  width: 100%;
+  min-height: auto;
   grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.9fr);
   align-items: center;
   gap: clamp(2rem, 7vw, 6rem);
@@ -15,7 +17,7 @@
 .hero-title {
   max-width: 12ch;
   margin: 0;
-  color: var(--color-accent);
+  color: var(--color-text);
   font-family: var(--font-heading);
   font-size: clamp(2.5rem, 6vw, 5rem);
   line-height: 1;
@@ -38,11 +40,15 @@
 
 .primary-button,
 .secondary-button {
+  display: inline-flex;
   min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
   margin: 0;
   padding: 0.625rem 1rem;
   border: 1px solid transparent;
-  border-radius: var(--radius-arch);
+  border-radius: var(--radius-control);
   font: inherit;
   transition: transform 180ms ease, opacity 180ms ease;
 }
@@ -72,39 +78,26 @@
 
 .hero-visual-motion {
   min-width: 0;
+  display: grid;
+  justify-items: center;
 }
 
 .hero-visual {
-  position: relative;
-  display: grid;
-  min-height: clamp(19rem, 36vw, 28rem);
+  width: min(100%, 25rem);
+  aspect-ratio: 4 / 5;
+  min-height: 20rem;
   margin: 0;
-  padding: clamp(1rem, 3vw, 2rem);
-  overflow: hidden;
-  place-items: center;
-  border: 1px solid var(--color-glass-border);
-  border-radius: var(--radius-arch);
-  background: var(--color-glass);
-  transition: transform 240ms ease, opacity 240ms ease;
 }
 
-.hero-visual:hover {
-  transform: translateY(-0.25rem);
-  opacity: 0.92;
+.hero-visual .image-frame__caption {
+  z-index: 1;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
 }
 
-.hero-illustration {
-  display: block;
-  width: min(100%, 30rem);
-  height: auto;
-}
-
-.hero-visual figcaption {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  color: var(--color-text);
-  font-size: 0.875rem;
+.hero-visual .image-frame__placeholder {
+  bottom: 5.5rem;
 }
 
 .primary-button:focus-visible,
@@ -126,7 +119,8 @@
   }
 
   .hero-visual {
-    min-height: clamp(16rem, 55vw, 23rem);
+    width: min(100%, 22rem);
+    min-height: 18rem;
   }
 }
 
@@ -144,8 +138,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .primary-button,
-  .secondary-button,
-  .hero-visual {
+  .secondary-button {
     transition: none;
+    transform: none;
   }
 }

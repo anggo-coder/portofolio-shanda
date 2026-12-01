@@ -1,6 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink, Filter, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
+import ImageFrame from './ImageFrame';
 import './Works.css';
+
+function getWorkImage(work) {
+  const image = work.cover || work.image;
+  return image || {
+    src: `../assets/images/${work.id}.webp`,
+    alt: `Sampul karya ${work.title}`
+  };
+}
+
+function getExternalUrl(value) {
+  return typeof value === 'string' && /^https:\/\/\S+$/i.test(value) ? value : null;
+}
 
 function Works() {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -8,6 +22,9 @@ function Works() {
   const closeButtonRef = useRef(null);
   const returnFocusRef = useRef(null);
   const { works } = portfolioData;
+  const activeCategoryLabel = works.categories.find(
+    (category) => category.id === activeCategory
+  )?.label;
 
   const visibleWorks = activeCategory === 'all'
     ? works.items
@@ -38,9 +55,23 @@ function Works() {
   }
 
   function handleDialogKeyDown(event) {
-    if (event.key === 'Tab') {
+    if (event.key !== 'Tab') return;
+
+    const focusableElements = Array.from(
+      event.currentTarget.querySelectorAll('a[href], button:not([disabled])')
+    );
+    const firstElement = focusableElements[0];
+    const lastElement = focusableElements[focusableElements.length - 1];
+
+    if (!firstElement || !lastElement) {
       event.preventDefault();
       closeButtonRef.current?.focus();
+    } else if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
     }
   }
 
@@ -56,6 +87,10 @@ function Works() {
         <p>{works.introduction}</p>
       </header>
 
+      <p className="works-filter-label">
+        <Filter aria-hidden="true" size={18} />
+        Pilih kategori
+      </p>
       <div className="works-filters" role="group" aria-label="Filter kategori karya">
         <button
           type="button"
@@ -78,39 +113,44 @@ function Works() {
         ))}
       </div>
 
-      {visibleWorks.length > 0 ? (
-        <div className="works-grid">
-          {visibleWorks.map((work) => (
-            <article className="works-card" key={work.id}>
-              <div
-                className="works-visual"
-                data-visual={work.visual}
-                role="img"
-                aria-label={`Pratinjau ${work.title}`}
-              >
-                <span>Pratinjau karya</span>
-              </div>
-              <div className="works-card-content">
-                <div className="works-card-meta">
-                  <p>{work.category}</p>
-                  <p>{work.year}</p>
+      <div aria-live="polite" aria-atomic="true">
+        {visibleWorks.length > 0 ? (
+          <div className="works-grid">
+            {visibleWorks.map((work) => (
+              <article className="works-card" key={work.id}>
+                <ImageFrame
+                  className="works-visual"
+                  image={getWorkImage(work)}
+                  alt={`Sampul karya ${work.title}`}
+                  fallbackLabel={`Contoh: sampul karya ${work.title} belum tersedia.`}
+                  variant="project"
+                />
+                <div className="works-card-content">
+                  <div className="works-card-meta">
+                    <p>{works.categories.find((category) => category.id === work.category)?.label || work.category}</p>
+                    {work.year && <p>{work.year}</p>}
+                  </div>
+                  <h3>{work.title}</h3>
+                  {work.summary && <p className="works-summary">{work.summary}</p>}
+                  <button
+                    type="button"
+                    className="works-open"
+                    onClick={(event) => openWork(work, event)}
+                  >
+                    Lihat detail karya
+                  </button>
                 </div>
-                <h3>{work.title}</h3>
-                <p className="works-summary">{work.summary}</p>
-                <button
-                  type="button"
-                  className="works-open"
-                  onClick={(event) => openWork(work, event)}
-                >
-                  Lihat detail karya
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="works-empty">{works.emptyMessage}</p>
-      )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="works-empty">
+            {activeCategoryLabel
+              ? `Belum ada karya dalam kategori ${activeCategoryLabel}.`
+              : works.emptyMessage}
+          </p>
+        )}
+      </div>
 
       {activeWork && (
         <div
@@ -134,18 +174,46 @@ function Works() {
               ref={closeButtonRef}
               onClick={closeDialog}
             >
-              <span aria-hidden="true">&times;</span>
+              <X aria-hidden="true" size={20} />
             </button>
-            <p className="works-dialog-category">{activeWork.category}</p>
+            <ImageFrame
+              className="works-dialog-image"
+              image={getWorkImage(activeWork)}
+              alt={`Sampul karya ${activeWork.title}`}
+              fallbackLabel={`Contoh: sampul karya ${activeWork.title} belum tersedia.`}
+              variant="project"
+            />
+            <p className="works-dialog-category">
+              {works.categories.find((category) => category.id === activeWork.category)?.label || activeWork.category}
+            </p>
             <h3 id="works-dialog-title">{activeWork.title}</h3>
-            <p className="works-dialog-year">{activeWork.year}</p>
-            <p>{activeWork.detail}</p>
-            <h4>Peran dalam proyek</h4>
-            <p>{activeWork.contribution}</p>
-            <h4>Perangkat</h4>
-            <ul>
-              {activeWork.tools.map((tool) => <li key={tool}>{tool}</li>)}
-            </ul>
+            {activeWork.year && <p className="works-dialog-year">{activeWork.year}</p>}
+            {activeWork.detail && <p>{activeWork.detail}</p>}
+            {activeWork.contribution && (
+              <>
+                <h4>Peran dalam proyek</h4>
+                <p>{activeWork.contribution}</p>
+              </>
+            )}
+            {activeWork.tools?.length > 0 && (
+              <>
+                <h4>Perangkat</h4>
+                <ul>
+                  {activeWork.tools.map((tool) => <li key={tool}>{tool}</li>)}
+                </ul>
+              </>
+            )}
+            {getExternalUrl(activeWork.url) && (
+              <a
+                className="works-external-link"
+                href={getExternalUrl(activeWork.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink aria-hidden="true" size={18} />
+                Buka karya
+              </a>
+            )}
           </div>
         </div>
       )}
