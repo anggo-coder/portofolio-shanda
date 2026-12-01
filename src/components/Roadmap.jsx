@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { previewData } from '../data/previewData';
+import { portfolioData } from '../data/portfolioData';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Roadmap.css';
 
@@ -10,6 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 function Roadmap() {
   const sectionRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const { roadmap } = portfolioData;
 
   useEffect(() => {
     if (reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -41,12 +42,12 @@ function Roadmap() {
   return (
     <section id="roadmap" className="roadmap" ref={sectionRef}>
       <header className="roadmap-heading">
-        <p className="roadmap-kicker">[Contoh] Proses belajar</p>
-        <h2>[Contoh] Roadmap</h2>
-        <p>[Contoh] Tahapan yang menggambarkan perjalanan belajar dan pengembangan karya.</p>
+        <p className="roadmap-kicker">{roadmap.kicker}</p>
+        <h2>{roadmap.title}</h2>
+        <p>{roadmap.introduction}</p>
       </header>
       <ol className="roadmap-list">
-        {previewData.roadmap.map((step) => (
+        {roadmap.items.map((step) => (
           <li className="roadmap-item" key={step.id}>
             <span className="roadmap-marker" aria-hidden="true" />
             <article className="roadmap-card">

@@ -1,5 +1,7 @@
-:root {
+:root,
+[data-theme="twilight"] {
   --bg-dark: #18111E;
+  --bg-dark-rgb: 24 17 30;
   --bg-surface: #2E1C2B;
   --glass-rgb: 73 46 68;
   --glass-border-rgb: 243 162 190;
@@ -14,16 +16,22 @@
   --color-surface: var(--bg-surface);
   --color-glass: rgb(var(--glass-rgb) / 0.35);
   --color-glass-border: rgb(var(--glass-border-rgb) / 0.30);
+  --color-border: var(--color-glass-border);
   --color-accent: var(--accent-pink-soft);
   --color-accent-strong: var(--accent-pink-bold);
   --color-glow: var(--accent-blue-glow);
   --color-accent-2: var(--accent-blue-soft);
   --color-text: var(--text-primary);
   --color-text-muted: var(--text-secondary);
-  --color-on-accent: #18111E;
+  --color-on-accent: var(--bg-dark);
+  --color-accent-contrast: var(--color-on-accent);
+  --color-overlay: rgb(var(--bg-dark-rgb) / 0.88);
 
   --font-heading: system-ui, -apple-system, sans-serif;
   --font-body: system-ui, -apple-system, sans-serif;
+  --font-size-body: 1rem;
+  --line-height-body: 1.6;
+  --line-height-heading: 1.1;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -35,7 +43,12 @@
   --space-8: 6rem;
 
   --radius-arch: 1.5rem;
+  --radius-card: 1.125rem;
+  --radius-control: 0.75rem;
 
   --gradient-sky: linear-gradient(180deg, #18111E 0%, #2E1C2B 50%, #18111E 100%);
   --glow-blue: radial-gradient(circle at 50% 50%, rgba(43, 88, 168, 0.25) 0%, transparent 70%);
+  --shadow-nav: 0 0.75rem 2rem rgb(var(--bg-dark-rgb) / 0.28);
+  --shadow-card: 0 1rem 2.5rem rgb(var(--bg-dark-rgb) / 0.34);
+  --shadow-dialog: 0 1.5rem 4rem rgb(var(--bg-dark-rgb) / 0.5);
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { previewData } from '../data/previewData';
+import { portfolioData } from '../data/portfolioData';
 import { scrollToId } from '../lib/scroll';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Hero.css';
@@ -49,14 +49,14 @@ const Hero = () => {
   return (
     <section className='hero' id='hero' ref={sectionRef}>
       <div className='hero-copy'>
-        <h1 className='hero-title'>{previewData.hero.title}</h1>
-        <p className='hero-subtitle'>{previewData.hero.subtitle}</p>
+        <h1 className='hero-title'>{portfolioData.hero.title}</h1>
+        <p className='hero-subtitle'>{portfolioData.hero.subtitle}</p>
         <div className='hero-actions'>
           <button className='primary-button' onClick={() => scrollToId('karya')}>
-            {previewData.hero.primaryButton}
+            {portfolioData.hero.primaryButton}
           </button>
           <button className='secondary-button' onClick={() => scrollToId('kontak')}>
-            {previewData.hero.secondaryButton}
+            {portfolioData.hero.secondaryButton}
           </button>
         </div>
       </div>
@@ -93,7 +93,7 @@ const Hero = () => {
               transform='rotate(45 240 204)'
             />
           </svg>
-          <figcaption>[Contoh] Visual Utama</figcaption>
+          <figcaption>{portfolioData.hero.visualLabel}</figcaption>
         </figure>
       </div>
     </section>

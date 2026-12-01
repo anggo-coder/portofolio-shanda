@@ -1,5 +1,5 @@
 import React from 'react';
-import { previewData } from '../data/previewData';
+import { portfolioData } from '../data/portfolioData';
 import './Nav.css';
 
 const Nav = () => {
@@ -12,11 +12,11 @@ const Nav = () => {
 
   return (
     <nav className='navbar'>
-      <div className='logo'>{previewData.nav.logo}</div>
+      <div className='logo'>{portfolioData.nav.logo}</div>
       <ul className='nav-links'>
-        {previewData.nav.links.map(link => (
+        {portfolioData.nav.links.map(link => (
           <li key={link.id}>
-            <button onClick={() => scrollToId(link.id)} aria-label={link.label} aria-expanded='false'>
+            <button onClick={() => scrollToId(link.id)} aria-label={link.label}>
               {link.label}
             </button>
           </li>

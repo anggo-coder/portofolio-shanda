@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { previewData } from '../data/previewData';
+import { portfolioData } from '../data/portfolioData';
 import './Works.css';
-
-const categories = [...new Set(previewData.works.map((work) => work.category))];
 
 function Works() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeWork, setActiveWork] = useState(null);
   const closeButtonRef = useRef(null);
   const returnFocusRef = useRef(null);
+  const { works } = portfolioData;
 
   const visibleWorks = activeCategory === 'all'
-    ? previewData.works
-    : previewData.works.filter((work) => work.category === activeCategory);
+    ? works.items
+    : works.items.filter((work) => work.category === activeCategory);
 
   useEffect(() => {
     if (!activeWork) return undefined;
@@ -52,29 +51,29 @@ function Works() {
   return (
     <section id="karya" className="works">
       <header className="works-heading">
-        <p className="works-kicker">[Contoh] Pilihan proyek</p>
-        <h2>[Contoh] Karya</h2>
-        <p>[Contoh] Kumpulan karya pilihan beserta ringkasan proses dan peran.</p>
+        <p className="works-kicker">{works.kicker}</p>
+        <h2>{works.title}</h2>
+        <p>{works.introduction}</p>
       </header>
 
-      <div className="works-filters" role="group" aria-label="[Contoh] Filter kategori karya">
+      <div className="works-filters" role="group" aria-label="Filter kategori karya">
         <button
           type="button"
           className="works-filter"
           aria-pressed={activeCategory === 'all'}
           onClick={() => setActiveCategory('all')}
         >
-          [Contoh] Semua kategori
+          Semua kategori
         </button>
-        {categories.map((category) => (
+        {works.categories.map((category) => (
           <button
             type="button"
             className="works-filter"
-            aria-pressed={activeCategory === category}
-            key={category}
-            onClick={() => setActiveCategory(category)}
+            aria-pressed={activeCategory === category.id}
+            key={category.id}
+            onClick={() => setActiveCategory(category.id)}
           >
-            {category}
+            {category.label}
           </button>
         ))}
       </div>
@@ -87,9 +86,9 @@ function Works() {
                 className="works-visual"
                 data-visual={work.visual}
                 role="img"
-                aria-label="[Contoh] Visual pratinjau karya"
+                aria-label={`Pratinjau ${work.title}`}
               >
-                <span>[Contoh] Pratinjau karya</span>
+                <span>Pratinjau karya</span>
               </div>
               <div className="works-card-content">
                 <div className="works-card-meta">
@@ -103,14 +102,14 @@ function Works() {
                   className="works-open"
                   onClick={(event) => openWork(work, event)}
                 >
-                  [Contoh] Lihat detail karya
+                  Lihat detail karya
                 </button>
               </div>
             </article>
           ))}
         </div>
       ) : (
-        <p className="works-empty">[Contoh] Belum ada karya pada kategori ini.</p>
+        <p className="works-empty">{works.emptyMessage}</p>
       )}
 
       {activeWork && (
@@ -131,7 +130,7 @@ function Works() {
             <button
               type="button"
               className="works-close"
-              aria-label="[Contoh] Tutup detail karya"
+              aria-label="Tutup detail karya"
               ref={closeButtonRef}
               onClick={closeDialog}
             >
@@ -141,9 +140,9 @@ function Works() {
             <h3 id="works-dialog-title">{activeWork.title}</h3>
             <p className="works-dialog-year">{activeWork.year}</p>
             <p>{activeWork.detail}</p>
-            <h4>[Contoh] Peran dalam proyek</h4>
+            <h4>Peran dalam proyek</h4>
             <p>{activeWork.contribution}</p>
-            <h4>[Contoh] Perangkat</h4>
+            <h4>Perangkat</h4>
             <ul>
               {activeWork.tools.map((tool) => <li key={tool}>{tool}</li>)}
             </ul>

@@ -219,7 +219,7 @@
   padding: 1rem;
   place-items: center;
   background: var(--color-bg);
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  background: var(--color-overlay);
   cursor: pointer;
 }
 

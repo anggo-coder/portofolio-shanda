@@ -10,9 +10,14 @@ html, body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
+  font-size: var(--font-size-body);
   width: 100%;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+html {
+  color-scheme: dark;
 }
 
 a, button, [role="button"], summary, select, label[for] {
@@ -21,6 +26,11 @@ a, button, [role="button"], summary, select, label[for] {
 
 :disabled {
   cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 section {

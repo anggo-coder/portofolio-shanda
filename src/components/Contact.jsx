@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { previewData } from '../data/previewData';
+import { portfolioData } from '../data/portfolioData';
 import { scrollToId } from '../lib/scroll';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Contact.css';
 
 function Contact() {
-  const { contact } = previewData;
+  const { contact } = portfolioData;
   const [submitted, setSubmitted] = useState(false);
   const reducedMotion = useReducedMotion();
 
@@ -40,20 +40,22 @@ function Contact() {
             </svg>
             <article className={reducedMotion ? 'contact-badge' : 'contact-badge contact-badge--animate'}>
               <p className="contact-badge-label">{contact.lanyard.label}</p>
-              <div className="contact-badge-mark" aria-hidden="true">[Contoh] AS</div>
+              <div className="contact-badge-mark" aria-hidden="true">AS</div>
               <h3>{contact.lanyard.name}</h3>
               <p>{contact.lanyard.role}</p>
               <p className="contact-badge-note">{contact.lanyard.note}</p>
             </article>
           </div>
 
-          <ul className="contact-channels" aria-label="[Contoh] Kanal kontak">
-            {contact.channels.map((channel) => (
+          <ul className="contact-channels" aria-label="Kanal kontak">
+            {contact.channels.length > 0 ? contact.channels.map((channel) => (
               <li key={channel.label}>
                 <span>{channel.label}</span>
                 <a href={channel.href}>{channel.value}</a>
               </li>
-            ))}
+            )) : (
+              <li>{contact.channelsEmpty}</li>
+            )}
           </ul>
         </div>
 
