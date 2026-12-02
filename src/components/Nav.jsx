@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import { scrollToId } from '../lib/scroll';
 import './Nav.css';
 
 const Nav = () => {
-  const [activeSection, setActiveSection] = useState('hero');
+  const [activeSection, setActiveSection] = useState('beranda');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
 
   useEffect(() => {
     const sections = portfolioData.nav.links
@@ -25,18 +28,59 @@ const Nav = () => {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const handleEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setIsMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [isMenuOpen]);
+
   const handleNavigate = (event, id) => {
     event.preventDefault();
     setActiveSection(id);
+    setIsMenuOpen(false);
     scrollToId(id);
   };
 
   return (
     <header className='navbar'>
       <nav className='nav-inner' aria-label='Navigasi utama'>
-        <ul className='nav-links' aria-label='Bagian halaman'>
+        <div className='nav-mobile-controls'>
+          <button
+            ref={menuButtonRef}
+            className='nav-menu-toggle'
+            type='button'
+            aria-label={isMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            aria-expanded={isMenuOpen}
+            aria-controls='nav-links'
+            onClick={() => setIsMenuOpen((open) => !open)}
+          >
+            {isMenuOpen
+              ? <X aria-hidden='true' size={20} />
+              : <Menu aria-hidden='true' size={20} />}
+            <span>{isMenuOpen ? 'Tutup' : 'Menu'}</span>
+          </button>
+          <a
+            className='nav-mobile-contact'
+            href='#kontak'
+            onClick={(event) => handleNavigate(event, 'kontak')}
+          >
+            Hubungi
+          </a>
+        </div>
+        <ul
+          className={`nav-links${isMenuOpen ? ' nav-links-open' : ''}`}
+          id='nav-links'
+          aria-label='Bagian halaman'
+        >
           {portfolioData.nav.links.map((link) => (
-            <li key={link.id}>
+            <li className={link.id === 'kontak' ? 'nav-contact-item' : undefined} key={link.id}>
               <a
                 href={`#${link.id}`}
                 aria-current={activeSection === link.id ? 'location' : undefined}

@@ -25,7 +25,8 @@ const Hero = () => {
           trigger: sectionRef.current,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: true
+          scrub: true,
+          invalidateOnRefresh: true
         }
       });
 

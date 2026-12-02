@@ -30,6 +30,9 @@
   --font-heading: system-ui, -apple-system, sans-serif;
   --font-body: system-ui, -apple-system, sans-serif;
   --font-size-body: 1rem;
+  --font-size-h1: clamp(2.25rem, 8vw, 5rem);
+  --font-size-h2: clamp(1.75rem, 5vw, 3.75rem);
+  --container-padding-inline: clamp(1rem, 4.5vw, 2rem);
   --line-height-body: 1.6;
   --line-height-heading: 1.1;
 

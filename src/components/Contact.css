@@ -1,5 +1,8 @@
 .contact-section {
   position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
   overflow-x: clip;
   padding: 0 clamp(1.25rem, 7vw, 7rem);
 }
@@ -7,6 +10,8 @@
 .contact-content {
   position: relative;
   z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
   max-width: 76rem;
   margin-inline: auto;
   padding-block: clamp(4rem, 9vw, 8rem) 11rem;
@@ -20,7 +25,7 @@
 
 .contact-heading h2 {
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 5vw, 3.75rem);
+  font-size: var(--font-size-h2);
 }
 
 .contact-heading p {
@@ -395,9 +400,9 @@
   }
 }
 
-@media (max-width: 36rem) {
+@media (max-width: 47.999rem) {
   .contact-section {
-    padding-inline: 1rem;
+    padding-inline: var(--container-padding-inline);
   }
 
   .contact-heading {
@@ -405,8 +410,17 @@
   }
 
   .contact-lanyard-scene {
-    height: 30rem;
-    min-height: 30rem;
+    width: 100%;
+    max-width: 100%;
+    height: clamp(320px, 50svh, 420px);
+    min-height: 0;
+  }
+
+  .contact-form-wrap,
+  .contact-form,
+  .contact-submit {
+    width: 100%;
+    max-width: 100%;
   }
 
   .contact-footer {

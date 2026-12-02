@@ -98,7 +98,7 @@ function Works() {
           aria-pressed={activeCategory === 'all'}
           onClick={() => setActiveCategory('all')}
         >
-          Semua kategori
+          Semua
         </button>
         {works.categories.map((category) => (
           <button

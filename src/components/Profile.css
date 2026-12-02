@@ -1,9 +1,10 @@
 .profile {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  overflow-x: clip;
   display: grid;
   width: 100%;
+  max-width: 100%;
   min-height: auto;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
@@ -42,6 +43,10 @@
 
 .profile-narrative {
   min-width: 0;
+}
+
+.profile-narrative h2 {
+  font-size: var(--font-size-h2);
 }
 
 .profile-narrative > p {
@@ -84,9 +89,13 @@
   }
 }
 
-@media (max-width: 38rem) {
+@media (max-width: 47.999rem) {
   .profile {
-    padding: 2rem 1.25rem;
+    grid-template-columns: 1fr;
+    padding-inline: var(--container-padding-inline);
   }
 
+  .highlights {
+    grid-template-columns: 1fr;
+  }
 }

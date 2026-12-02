@@ -2,10 +2,10 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  min-height: 100vh;
+  max-width: 100%;
   min-height: 100svh;
   padding-bottom: 38svh;
-  overflow: hidden;
+  overflow: clip;
 }
 
 .hero-background {
@@ -51,7 +51,6 @@
   top: 0;
   z-index: 2;
   display: flex;
-  min-height: 100vh;
   min-height: 100svh;
   box-sizing: border-box;
   align-items: flex-start;
@@ -69,7 +68,7 @@
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: clamp(2.375rem, 7vw, 5rem);
+  font-size: var(--font-size-h1);
   line-height: 1;
 }
 
@@ -130,7 +129,11 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 38rem) {
+@media (max-width: 47.999rem) {
+  .hero {
+    padding-bottom: clamp(4rem, 12svh, 7rem);
+  }
+
   .hero::before {
     background: linear-gradient(
       180deg,
@@ -141,11 +144,8 @@
   }
 
   .hero-stage {
-    padding: 7rem 1.25rem 1.5rem;
-  }
-
-  .hero-title {
-    font-size: clamp(2.25rem, 10vw, 3.5rem);
+    align-items: center;
+    padding: clamp(6rem, 12svh, 8rem) var(--container-padding-inline) clamp(2rem, 5svh, 3rem);
   }
 
   .hero-subtitle {
@@ -165,7 +165,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero {
-    min-height: 100vh;
     min-height: 100svh;
     padding-bottom: 0;
   }
