@@ -1,5 +1,8 @@
-﻿import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { initScroll } from './lib/scroll';
+import { fetchPortfolioData } from './lib/sanity';
+import { PortfolioDataContext } from './lib/portfolioDataContext';
+import { portfolioData } from './data/portfolioData';
 import Nav from './components/Nav';
 import Hero from './components/Hero';
 import Profile from './components/Profile';
@@ -8,6 +11,8 @@ import Works from './components/Works';
 import Contact from './components/Contact';
 
 export function App() {
+  const [data, setData] = useState(portfolioData);
+
   useEffect(() => {
     const scroller = initScroll();
     return () => {
@@ -19,8 +24,18 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    fetchPortfolioData().then((nextData) => {
+      if (active) setData(nextData);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
-    <>
+    <PortfolioDataContext.Provider value={data}>
       <Nav />
       <main>
         <Hero />
@@ -29,7 +44,7 @@ export function App() {
         <Works />
         <Contact />
       </main>
-    </>
+    </PortfolioDataContext.Provider>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { portfolioData } from '../data/portfolioData';
+import { usePortfolioData } from '../lib/portfolioDataContext';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Roadmap.css';
 
@@ -10,7 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 function Roadmap() {
   const sectionRef = useRef(null);
   const reducedMotion = useReducedMotion();
-  const { roadmap } = portfolioData;
+  const { roadmap } = usePortfolioData();
   const groups = [
     { id: 'education', ...roadmap.education },
     { id: 'achievements', ...roadmap.achievements }

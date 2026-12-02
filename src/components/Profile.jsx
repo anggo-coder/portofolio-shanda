@@ -1,5 +1,5 @@
 import { CalendarDays, GraduationCap, MessagesSquare } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { usePortfolioData } from '../lib/portfolioDataContext';
 import ImageFrame from './ImageFrame';
 import './Profile.css';
 
@@ -10,18 +10,20 @@ const highlightIcons = {
 };
 
 const Profile = () => {
+  const { images, profile } = usePortfolioData();
+
   return (
     <section id='profil' className='profile'>
       <ImageFrame
         className='profile-card'
-        image={portfolioData.images.profile}
-        fallbackLabel={portfolioData.images.profile.fallbackLabel}
+        image={images.profile}
+        fallbackLabel={images.profile.fallbackLabel}
       />
       <div className='profile-narrative'>
-        <h2>{portfolioData.profile.title}</h2>
-        <p>{portfolioData.profile.introduction}</p>
+        <h2>{profile.title}</h2>
+        <p>{profile.introduction}</p>
         <div className='highlights'>
-          {portfolioData.profile.highlights.map((highlight) => {
+          {profile.highlights.map((highlight) => {
             const Icon = highlightIcons[highlight];
 
             return (

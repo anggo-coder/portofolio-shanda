@@ -8,7 +8,7 @@ import {
   Phone,
   Send
 } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { usePortfolioData } from '../lib/portfolioDataContext';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Contact.css';
 
@@ -17,19 +17,13 @@ const cardImageAssets = import.meta.glob('../assets/images/*', {
   import: 'default',
   query: '?url'
 });
-function getBundledImageSource(image) {
+function getImageSource(image) {
   if (typeof image !== 'string') return '';
+  if (/^https:\/\//i.test(image)) return image;
   const imageName = image.split('/').pop();
   return Object.entries(cardImageAssets)
     .find(([path, source]) => source === image || path.endsWith(`/${imageName}`))?.[1] || '';
 }
-
-const portraitImageSource = getBundledImageSource(portfolioData.images.lanyard.src);
-const cardArtworkSource = getBundledImageSource(portfolioData.contact.lanyard.cardImage);
-const strapImageValue = portfolioData.contact.lanyard.strapImage;
-const strapArtworkSource = typeof strapImageValue === 'string' && /^https:\/\//i.test(strapImageValue)
-  ? strapImageValue
-  : getBundledImageSource(strapImageValue);
 
 const channelIcons = {
   email: Mail,
@@ -92,7 +86,7 @@ function setNormalizedPlanarUVs(geometry) {
   uvs.needsUpdate = true;
 }
 
-function drawCardTexture(context, canvas, image, contact, colors) {
+function drawCardTexture(context, canvas, image, contact, colors, imageFallbackLabel) {
   const width = canvas.width;
   const height = canvas.height;
   context.clearRect(0, 0, width, height);
@@ -149,7 +143,7 @@ function drawCardTexture(context, canvas, image, contact, colors) {
     context.fillText(getInitials(contact.lanyard.name), width / 2, portrait.y + portrait.height / 2);
     context.font = '500 24px system-ui, sans-serif';
     context.fillText(
-      portfolioData.images.lanyard.fallbackLabel,
+      imageFallbackLabel,
       width / 2,
       portrait.y + portrait.height - 38,
       portrait.width - 48
@@ -242,8 +236,12 @@ function drawLanyardTexture(context, canvas, contact, colors) {
 }
 
 function Contact() {
-  const { contact } = portfolioData;
+  const { contact, images } = usePortfolioData();
   const reducedMotion = useReducedMotion();
+  const portraitImageSource = getImageSource(images.lanyard.src);
+  const cardArtworkSource = getImageSource(contact.lanyard.cardImage);
+  const strapImageValue = contact.lanyard.strapImage;
+  const strapArtworkSource = getImageSource(strapImageValue);
   const sceneRef = useRef(null);
   const rendererMountRef = useRef(null);
   const requestControllerRef = useRef(null);
@@ -378,7 +376,7 @@ function Contact() {
         canvas.height = 1720;
         const context = canvas.getContext('2d');
         if (!context) throw new Error('Unable to create the ID card canvas texture.');
-        drawCardTexture(context, canvas, null, contact, colors);
+        drawCardTexture(context, canvas, null, contact, colors, images.lanyard.fallbackLabel);
 
         texture = new three.CanvasTexture(canvas);
         texture.colorSpace = three.SRGBColorSpace;
@@ -387,7 +385,14 @@ function Contact() {
           profileImage = new Image();
           profileImage.onload = () => {
             if (cancelled) return;
-            drawCardTexture(context, canvas, profileImage, contact, colors);
+            drawCardTexture(
+              context,
+              canvas,
+              profileImage,
+              contact,
+              colors,
+              images.lanyard.fallbackLabel
+            );
             texture.needsUpdate = true;
             requestFrame();
           };
@@ -635,8 +640,8 @@ function Contact() {
         pointerRef.current = new three.Vector2();
         const element = renderer.domElement;
         const cardImageLabel = cardArtworkSource
-          ? portfolioData.images.lanyard.alt
-          : portfolioData.images.lanyard.fallbackLabel;
+          ? contact.lanyard.cardImageAlt || images.lanyard.alt
+          : images.lanyard.fallbackLabel;
         element.setAttribute(
           'aria-label',
           `${contact.lanyard.label}: ${contact.lanyard.name}, ${contact.lanyard.role}, ${contact.lanyard.note}. ${cardImageLabel}`
@@ -834,7 +839,7 @@ function Contact() {
       raycasterRef.current = null;
       pointerRef.current = null;
     };
-  }, [contact.lanyard.loadErrorMessage, reducedMotion]);
+  }, [contact, images, reducedMotion]);
 
   useEffect(() => () => requestControllerRef.current?.abort(), []);
 
@@ -937,7 +942,7 @@ function Contact() {
                   <span className="contact-badge-name">{contact.lanyard.name}</span>
                   <span className="contact-badge-role">{contact.lanyard.role}</span>
                   <span className="contact-badge-note">{contact.lanyard.note}</span>
-                  <span className="contact-badge-label">{portfolioData.images.lanyard.fallbackLabel}</span>
+                  <span className="contact-badge-label">{images.lanyard.fallbackLabel}</span>
                 </article>
               )}
             </div>

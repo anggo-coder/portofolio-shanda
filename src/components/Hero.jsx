@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { FolderOpen, Mail } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { portfolioData } from '../data/portfolioData';
+import { usePortfolioData } from '../lib/portfolioDataContext';
 import { scrollToId } from '../lib/scroll';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Hero.css';
@@ -13,6 +13,7 @@ const Hero = () => {
   const sectionRef = useRef(null);
   const backgroundRef = useRef(null);
   const reducedMotion = useReducedMotion();
+  const { images, hero } = usePortfolioData();
 
   useEffect(() => {
     if (reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -45,8 +46,8 @@ const Hero = () => {
     <section className='hero' id='beranda' ref={sectionRef}>
       <img
         className='hero-background'
-        src={portfolioData.images.hero.src}
-        alt={portfolioData.images.hero.alt}
+        src={images.hero.src}
+        alt={images.hero.alt}
         width='2752'
         height='1536'
         fetchPriority='high'
@@ -55,16 +56,16 @@ const Hero = () => {
       />
       <div className='hero-stage'>
         <div className='hero-copy'>
-          <h1 className='hero-title'>{portfolioData.hero.title}</h1>
-          <p className='hero-subtitle'>{portfolioData.hero.subtitle}</p>
+          <h1 className='hero-title'>{hero.title}</h1>
+          <p className='hero-subtitle'>{hero.subtitle}</p>
           <div className='hero-actions'>
             <button className='primary-button' type='button' onClick={() => scrollToId('karya')}>
               <FolderOpen aria-hidden='true' size={18} />
-              {portfolioData.hero.primaryButton}
+              {hero.primaryButton}
             </button>
             <button className='secondary-button' type='button' onClick={() => scrollToId('kontak')}>
               <Mail aria-hidden='true' size={18} />
-              {portfolioData.hero.secondaryButton}
+              {hero.secondaryButton}
             </button>
           </div>
         </div>

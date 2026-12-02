@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Filter, X } from 'lucide-react';
-import { portfolioData } from '../data/portfolioData';
+import { usePortfolioData } from '../lib/portfolioDataContext';
 import ImageFrame from './ImageFrame';
 import './Works.css';
 
@@ -21,7 +21,7 @@ function Works() {
   const [activeWork, setActiveWork] = useState(null);
   const closeButtonRef = useRef(null);
   const returnFocusRef = useRef(null);
-  const { works } = portfolioData;
+  const { works } = usePortfolioData();
   const activeCategoryLabel = works.categories.find(
     (category) => category.id === activeCategory
   )?.label;
@@ -121,7 +121,7 @@ function Works() {
                 <ImageFrame
                   className="works-visual"
                   image={getWorkImage(work)}
-                  alt={`Sampul karya ${work.title}`}
+                  alt={getWorkImage(work).alt || `Sampul karya ${work.title}`}
                   fallbackLabel={`Contoh: sampul karya ${work.title} belum tersedia.`}
                   variant="project"
                 />
@@ -179,7 +179,7 @@ function Works() {
             <ImageFrame
               className="works-dialog-image"
               image={getWorkImage(activeWork)}
-              alt={`Sampul karya ${activeWork.title}`}
+              alt={getWorkImage(activeWork).alt || `Sampul karya ${activeWork.title}`}
               fallbackLabel={`Contoh: sampul karya ${activeWork.title} belum tersedia.`}
               variant="project"
             />

@@ -10,6 +10,7 @@ const imageUrls = import.meta.glob('../assets/images/*.{avif,jpg,jpeg,png,webp}'
 function resolveImageUrl(image) {
   const source = typeof image === 'string' ? image : image?.src;
   if (!source) return undefined;
+  if (/^https:\/\//i.test(source)) return source;
   if (source.startsWith('/')) return source;
 
   const filename = source.split('/').pop();
@@ -26,9 +27,9 @@ function ImageFrame({
   priority = false
 }) {
   const imageUrl = resolveImageUrl(image);
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState('');
   const imageAlt = (typeof image === 'object' && image?.alt) || alt;
-  const showImage = imageUrl && !imageFailed;
+  const showImage = imageUrl && failedUrl !== imageUrl;
 
   return (
     <figure className={`image-frame ${className}`}>
@@ -42,7 +43,7 @@ function ImageFrame({
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding='async'
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedUrl(imageUrl)}
         />
       ) : (
         <div className={`image-frame__fallback image-frame__fallback--${variant}`}>
