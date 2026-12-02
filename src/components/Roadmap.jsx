@@ -65,7 +65,7 @@ function Roadmap() {
                       <p className="roadmap-detail">{step.detail}</p>
                     </article>
                   </li>
-                ))}
+                ))
               ) : (
                 <li className="roadmap-item">
                   <span className="roadmap-marker" aria-hidden="true" />
