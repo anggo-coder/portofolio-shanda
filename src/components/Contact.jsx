@@ -26,6 +26,10 @@ function getBundledImageSource(image) {
 
 const portraitImageSource = getBundledImageSource(portfolioData.images.lanyard.src);
 const cardArtworkSource = getBundledImageSource(portfolioData.contact.lanyard.cardImage);
+const strapImageValue = portfolioData.contact.lanyard.strapImage;
+const strapArtworkSource = typeof strapImageValue === 'string' && /^https:\/\//i.test(strapImageValue)
+  ? strapImageValue
+  : getBundledImageSource(strapImageValue);
 
 const channelIcons = {
   email: Mail,
@@ -168,32 +172,72 @@ function drawCardTexture(context, canvas, image, contact, colors) {
   context.fillText(contact.lanyard.note, 96, 1130, width - 192);
 }
 
-function drawFabricTexture(context, canvas, colors) {
+function drawLanyardTexture(context, canvas, contact, colors) {
+  const { width, height } = canvas;
   context.fillStyle = colors.surface;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.strokeStyle = colors.accent;
-  context.globalAlpha = 0.28;
-  context.lineWidth = 2;
-  for (let offset = -canvas.height; offset < canvas.width; offset += 12) {
+  context.fillRect(0, 0, width, height);
+
+  context.strokeStyle = colors.text;
+  context.globalAlpha = 0.08;
+  context.lineWidth = 1;
+  for (let y = 0; y < height; y += 12) {
     context.beginPath();
-    context.moveTo(offset, 0);
-    context.lineTo(offset + canvas.height, canvas.height);
-    context.stroke();
-    context.beginPath();
-    context.moveTo(offset + canvas.height, 0);
-    context.lineTo(offset, canvas.height);
+    context.moveTo(0, y);
+    context.lineTo(width, y);
     context.stroke();
   }
-  context.globalAlpha = 0.72;
-  context.lineWidth = 1.5;
-  context.setLineDash([3, 5]);
-  [8, canvas.width - 8].forEach((x) => {
+  context.strokeStyle = colors.bg;
+  context.globalAlpha = 0.22;
+  for (let x = 0; x < width; x += 12) {
     context.beginPath();
     context.moveTo(x, 0);
-    context.lineTo(x, canvas.height);
+    context.lineTo(x, height);
+    context.stroke();
+  }
+
+  context.strokeStyle = colors.accent;
+  context.globalAlpha = 0.8;
+  context.lineWidth = 2;
+  context.setLineDash([3, 5]);
+  [14, width - 14].forEach((x) => {
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
     context.stroke();
   });
   context.setLineDash([]);
+
+  const strapText = contact.lanyard.strapText || {};
+  const strapName = (strapText.name?.trim() || contact.lanyard.name).trim().toUpperCase();
+  const strapProgram = (strapText.program?.trim() || contact.lanyard.role).trim();
+  const drawVerticalText = (value, progress, rotation, font) => {
+    context.save();
+    context.translate(width / 2, height * (1 - progress));
+    context.rotate(rotation);
+    context.fillStyle = colors.text;
+    context.font = font;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(value, 0, 0, height * 0.2);
+    context.restore();
+  };
+  drawVerticalText(strapName, 0.14, Math.PI / 2, '700 28px system-ui, sans-serif');
+  drawVerticalText(strapProgram, 0.3, Math.PI / 2, '500 20px system-ui, sans-serif');
+  drawVerticalText(strapName, 0.72, -Math.PI / 2, '700 28px system-ui, sans-serif');
+  drawVerticalText(strapProgram, 0.88, -Math.PI / 2, '500 20px system-ui, sans-serif');
+
+  const collarY = height / 2;
+  context.strokeStyle = colors.accent;
+  context.globalAlpha = 1;
+  context.lineWidth = 4;
+  context.beginPath();
+  context.arc(width / 2, collarY, 62, 0, Math.PI * 2);
+  context.stroke();
+  context.fillStyle = colors.accent;
+  context.font = '700 48px system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText('AS', width / 2, collarY);
   context.globalAlpha = 1;
 }
 
@@ -232,7 +276,8 @@ function Contact() {
     let swing;
     let card;
     let texture;
-    let fabricTexture;
+    let strapTexture;
+    let strapArtworkTexture;
     let cardArtworkTexture;
     let faceMaterial;
     let profileImage;
@@ -313,11 +358,15 @@ function Contact() {
       try {
         const importedThree = await import('three');
         if (cancelled) return;
+        if (strapImageValue != null && !strapArtworkSource) {
+          throw new Error('The lanyard artwork must be an imported local image or an HTTPS URL.');
+        }
         three = importedThree;
 
         const styles = getComputedStyle(document.documentElement);
         const colors = {
           accent: styles.getPropertyValue('--color-accent').trim(),
+          bg: styles.getPropertyValue('--color-bg').trim(),
           border: styles.getPropertyValue('--color-glass-border').trim(),
           muted: styles.getPropertyValue('--color-text-muted').trim(),
           onAccent: styles.getPropertyValue('--color-on-accent').trim(),
@@ -368,24 +417,48 @@ function Contact() {
         fillLight.position.set(3, 0, 4);
         scene.add(fillLight);
 
-        const fabricCanvas = document.createElement('canvas');
-        fabricCanvas.width = 128;
-        fabricCanvas.height = 128;
-        const fabricContext = fabricCanvas.getContext('2d');
-        if (!fabricContext) throw new Error('Unable to create the woven lanyard texture.');
-        drawFabricTexture(fabricContext, fabricCanvas, colors);
-        fabricTexture = new three.CanvasTexture(fabricCanvas);
-        fabricTexture.colorSpace = three.SRGBColorSpace;
-        fabricTexture.wrapS = three.RepeatWrapping;
-        fabricTexture.wrapT = three.RepeatWrapping;
-        fabricTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        const strapCanvas = document.createElement('canvas');
+        strapCanvas.width = 240;
+        strapCanvas.height = 4320;
+        const strapContext = strapCanvas.getContext('2d');
+        if (!strapContext) throw new Error('Unable to create the lanyard texture.');
+        drawLanyardTexture(strapContext, strapCanvas, contact, colors);
+        strapTexture = new three.CanvasTexture(strapCanvas);
+        strapTexture.colorSpace = three.SRGBColorSpace;
+        strapTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
         const strapMaterial = new three.MeshStandardMaterial({
-          map: fabricTexture,
+          map: strapTexture,
           roughness: 0.85,
           metalness: 0,
           side: three.DoubleSide
         });
+        if (strapArtworkSource) {
+          const strapLoader = new three.TextureLoader();
+          strapLoader.setCrossOrigin('anonymous');
+          strapArtworkTexture = strapLoader.load(
+            strapArtworkSource,
+            (loadedTexture) => {
+              if (cancelled) {
+                loadedTexture.dispose();
+                return;
+              }
+              loadedTexture.colorSpace = three.SRGBColorSpace;
+              loadedTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+              strapMaterial.map = loadedTexture;
+              strapMaterial.needsUpdate = true;
+              strapTexture.dispose();
+              strapTexture = loadedTexture;
+              requestFrame();
+            },
+            undefined,
+            (error) => {
+              if (cancelled) return;
+              console.error('Unable to load the lanyard artwork.', error);
+              setSceneError(contact.lanyard.loadErrorMessage);
+            }
+          );
+        }
         const cardMaterial = new three.MeshStandardMaterial({
           color: new three.Color(colors.surface),
           roughness: 0.85,
@@ -470,22 +543,37 @@ function Contact() {
           );
         }
 
-        const ribbonSteps = [1, 1, 20, 1, 20, 1, 1];
-        const ribbonPointCount = ribbonSteps.reduce((total, steps) => total + steps, 0);
+        const ribbonSegments = [
+          { steps: 20, from: 0, to: 0.42, curve: 0.035 },
+          { steps: 2, from: 0.42, to: 0.46 },
+          { steps: 2, from: 0.46, to: 0.5 },
+          { steps: 2, from: 0.5, to: 0.54 },
+          { steps: 2, from: 0.54, to: 0.58 },
+          { steps: 20, from: 0.58, to: 1, curve: 0.035 },
+          { steps: 1, from: 1, to: 0 }
+        ];
+        const ribbonPointCount = ribbonSegments.reduce((total, { steps }) => total + steps, 0);
         const ribbonPositions = new Float32Array(ribbonPointCount * 2 * 3);
         const ribbonUvs = new Float32Array(ribbonPointCount * 2 * 2);
+        const ribbonProgress = new Float32Array(ribbonPointCount);
         const ribbonIndices = [];
+        let pointIndex = 0;
+        ribbonSegments.forEach(({ steps, from, to }) => {
+          for (let step = 0; step < steps; step += 1) {
+            ribbonProgress[pointIndex] = from + (to - from) * (step / steps);
+            pointIndex += 1;
+          }
+        });
         for (let index = 0; index < ribbonPointCount; index += 1) {
           const next = (index + 1) % ribbonPointCount;
           const first = index * 2;
           const second = next * 2;
           ribbonIndices.push(first, first + 1, second, first + 1, second + 1, second);
           const uv = index * 4;
-          const distance = index / ribbonPointCount * 16;
           ribbonUvs[uv] = 0;
-          ribbonUvs[uv + 1] = distance;
+          ribbonUvs[uv + 1] = ribbonProgress[index];
           ribbonUvs[uv + 2] = 1;
-          ribbonUvs[uv + 3] = distance;
+          ribbonUvs[uv + 3] = ribbonProgress[index];
         }
         const ribbonGeometry = new three.BufferGeometry();
         ribbonGeometry.setAttribute('position', new three.BufferAttribute(ribbonPositions, 3));
@@ -493,8 +581,8 @@ function Contact() {
         ribbonGeometry.setIndex(ribbonIndices);
         scene.add(new three.Mesh(ribbonGeometry, strapMaterial));
         updateRibbons = () => {
-          const leftAnchor = swing.localToWorld(new three.Vector3(-0.12, -1.38, 0.22));
-          const rightAnchor = swing.localToWorld(new three.Vector3(0.12, -1.38, 0.22));
+          const leftAnchor = swing.localToWorld(new three.Vector3(-0.12, -1.38, -0.2));
+          const rightAnchor = swing.localToWorld(new three.Vector3(0.12, -1.38, -0.2));
           const center = new three.Vector3(0, 2.96, 0.08);
           const leftTop = new three.Vector3(-0.74, 2.96, 0.08);
           const leftFold = new three.Vector3(-0.9, 2.78, 0.08);
@@ -510,14 +598,15 @@ function Contact() {
             }
           };
 
-          addSegment(center, leftTop, ribbonSteps[0]);
-          addSegment(leftTop, leftFold, ribbonSteps[1]);
-          addSegment(leftFold, leftAnchor, ribbonSteps[2], 0.035);
-          addSegment(leftAnchor, rightAnchor, ribbonSteps[3]);
-          addSegment(rightAnchor, rightFold, ribbonSteps[4], 0.035);
-          addSegment(rightFold, rightTop, ribbonSteps[5]);
-          addSegment(rightTop, center, ribbonSteps[6]);
+          addSegment(leftAnchor, leftFold, ribbonSegments[0].steps, ribbonSegments[0].curve);
+          addSegment(leftFold, leftTop, ribbonSegments[1].steps);
+          addSegment(leftTop, center, ribbonSegments[2].steps);
+          addSegment(center, rightTop, ribbonSegments[3].steps);
+          addSegment(rightTop, rightFold, ribbonSegments[4].steps);
+          addSegment(rightFold, rightAnchor, ribbonSegments[5].steps, ribbonSegments[5].curve);
+          addSegment(rightAnchor, leftAnchor, ribbonSegments[6].steps);
 
+          const strapHalfWidth = cardWidth * 0.19;
           for (let index = 0; index < ribbonPointCount; index += 1) {
             const previous = path[(index + ribbonPointCount - 1) % ribbonPointCount];
             const current = path[index];
@@ -531,7 +620,7 @@ function Contact() {
             const miterLength = Math.hypot(beforeX + afterX, beforeY + afterY) || 1;
             const miterX = (beforeX + afterX) / miterLength;
             const miterY = (beforeY + afterY) / miterLength;
-            const miterScale = 0.13 / Math.max(miterX * afterX + miterY * afterY, 0.4);
+            const miterScale = strapHalfWidth / Math.max(miterX * afterX + miterY * afterY, 0.9);
             const offsetX = miterX * miterScale;
             const offsetY = miterY * miterScale;
             const vertex = index * 6;
@@ -716,6 +805,10 @@ function Contact() {
         profileImage.onerror = null;
       }
       cardArtworkTexture?.dispose();
+      if (strapArtworkTexture && strapArtworkTexture !== strapTexture) {
+        strapArtworkTexture.dispose();
+      }
+      strapTexture?.dispose();
 
       if (scene) {
         const disposedGeometries = new Set();
@@ -736,7 +829,6 @@ function Contact() {
         });
       }
       texture?.dispose();
-      fabricTexture?.dispose();
       if (renderer) {
         renderer.renderLists.dispose();
         renderer.dispose();

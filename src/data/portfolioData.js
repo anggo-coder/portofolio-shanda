@@ -128,7 +128,14 @@ export const portfolioData = {
       name: 'Aulia Shanda',
       role: 'Mahasiswa Ilmu Komunikasi',
       note: 'Angkatan 2024',
-      cardImage: null, // Set an imported src/assets/images/ image here (54:86 portrait ratio).
+      // CMS cardImage: portrait 54:86, .webp/.png, maximum 300 KB.
+      cardImage: null,
+      // CMS Opsi B: full strip, 120 x 4320 px (36:1, 90 cm x 2.5 cm) or
+      // 100 x 4500 px (45:1, 90 cm x 2 cm); .webp/.png, maximum 300 KB.
+      // Image bottom maps to the left back-card endpoint; image top maps to the right.
+      strapImage: null,
+      // Optional CMS name/program text; empty values use name and role above.
+      strapText: null,
       interactionHint: 'Tarik kartu untuk mengayunkannya, atau gunakan tombol panah saat kartu dipilih.',
       reducedMotionMessage: 'Kartu ditampilkan statis sesuai pengaturan gerak perangkat.',
       loadingMessage: 'Menyiapkan kartu 3D.',
