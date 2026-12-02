@@ -488,10 +488,6 @@ function Contact() {
         cardShape.quadraticCurveTo(-cardWidth / 2, cardHeight / 2, -cardWidth / 2, cardHeight / 2 - radius);
         cardShape.lineTo(-cardWidth / 2, -cardHeight / 2 + radius);
         cardShape.quadraticCurveTo(-cardWidth / 2, -cardHeight / 2, -cardWidth / 2 + radius, -cardHeight / 2);
-        const cardOpening = new three.Path();
-        cardOpening.absellipse(0, cardHeight / 2 - 0.28, 0.08, 0.1, 0, Math.PI * 2, true, 0);
-        cardShape.holes.push(cardOpening);
-
         const cardGeometry = new three.ExtrudeGeometry(cardShape, {
           depth: 0.12,
           bevelEnabled: true,

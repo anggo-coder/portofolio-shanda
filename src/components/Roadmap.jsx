@@ -53,9 +53,9 @@ function Roadmap() {
         {groups.map((group) => (
           <section className="roadmap-group" key={group.id} aria-labelledby={`roadmap-${group.id}`}>
             <h3 id={`roadmap-${group.id}`} className="roadmap-group-title">{group.title}</h3>
-            {group.items.length ? (
-              <ol className="roadmap-list" aria-label={group.title}>
-                {group.items.map((step) => (
+            <ol className="roadmap-list" aria-label={group.title}>
+              {group.items.length ? (
+                group.items.map((step) => (
                   <li className="roadmap-item" key={step.id}>
                     <span className="roadmap-marker" aria-hidden="true" />
                     <article className="roadmap-card">
@@ -66,10 +66,13 @@ function Roadmap() {
                     </article>
                   </li>
                 ))}
-              </ol>
-            ) : (
-              <p className="roadmap-empty">{group.emptyMessage}</p>
-            )}
+              ) : (
+                <li className="roadmap-item">
+                  <span className="roadmap-marker" aria-hidden="true" />
+                  <p className="roadmap-empty">{group.emptyMessage}</p>
+                </li>
+              )}
+            </ol>
           </section>
         ))}
       </div>

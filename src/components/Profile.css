@@ -7,7 +7,8 @@
   min-height: auto;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
+  column-gap: clamp(var(--space-7), 6vw, 5rem);
+  row-gap: var(--space-5);
   padding: clamp(2rem, 6vw, 5rem);
 }
 
@@ -43,10 +44,14 @@
   min-width: 0;
 }
 
+.profile-narrative > p {
+  margin-bottom: var(--space-5);
+}
+
 .highlights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .highlight-card {
@@ -71,6 +76,7 @@
 @media (max-width: 52rem) {
   .profile {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
   }
 
   .profile-card {
