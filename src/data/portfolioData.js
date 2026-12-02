@@ -130,6 +130,7 @@ export const portfolioData = {
       name: 'Aulia Shanda',
       role: 'Mahasiswa Ilmu Komunikasi',
       note: 'Angkatan 2024',
+      cardImage: null, // Set an imported src/assets/images/ image here (54:86 portrait ratio).
       interactionHint: 'Tarik kartu untuk mengayunkannya, atau gunakan tombol panah saat kartu dipilih.',
       reducedMotionMessage: 'Kartu ditampilkan statis sesuai pengaturan gerak perangkat.',
       loadingMessage: 'Menyiapkan kartu 3D.',

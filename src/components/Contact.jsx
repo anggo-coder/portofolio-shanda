@@ -17,9 +17,15 @@ const cardImageAssets = import.meta.glob('../assets/images/*', {
   import: 'default',
   query: '?url'
 });
-const cardImageName = portfolioData.images.lanyard.src.split('/').pop();
-const cardImageSource = Object.entries(cardImageAssets)
-  .find(([path]) => path.endsWith(`/${cardImageName}`))?.[1] || '';
+function getBundledImageSource(image) {
+  if (typeof image !== 'string') return '';
+  const imageName = image.split('/').pop();
+  return Object.entries(cardImageAssets)
+    .find(([path, source]) => source === image || path.endsWith(`/${imageName}`))?.[1] || '';
+}
+
+const portraitImageSource = getBundledImageSource(portfolioData.images.lanyard.src);
+const cardArtworkSource = getBundledImageSource(portfolioData.contact.lanyard.cardImage);
 
 const channelIcons = {
   email: Mail,
@@ -178,7 +184,10 @@ function Contact() {
     let swing;
     let card;
     let texture;
+    let cardArtworkTexture;
+    let faceMaterial;
     let profileImage;
+    let updateRibbons = () => {};
     let frameId = 0;
     let previousFrameTime = 0;
     let dragging = false;
@@ -199,7 +208,10 @@ function Contact() {
     const pointerRef = { current: null };
 
     const render = () => {
-      if (renderer && scene && camera) renderer.render(scene, camera);
+      if (renderer && scene && camera) {
+        updateRibbons();
+        renderer.render(scene, camera);
+      }
     };
 
     const animate = (time) => {
@@ -257,17 +269,16 @@ function Contact() {
           text: styles.getPropertyValue('--color-text').trim()
         };
         const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 1536;
+        canvas.width = 1080;
+        canvas.height = 1720;
         const context = canvas.getContext('2d');
         if (!context) throw new Error('Unable to create the ID card canvas texture.');
         drawCardTexture(context, canvas, null, contact, colors);
 
         texture = new three.CanvasTexture(canvas);
         texture.colorSpace = three.SRGBColorSpace;
-        texture.anisotropy = 4;
 
-        if (cardImageSource) {
+        if (portraitImageSource && !cardArtworkSource) {
           profileImage = new Image();
           profileImage.onload = () => {
             if (cancelled) return;
@@ -275,21 +286,22 @@ function Contact() {
             texture.needsUpdate = true;
             requestFrame();
           };
-          profileImage.src = cardImageSource;
+          profileImage.src = portraitImageSource;
         }
 
         scene = new three.Scene();
         const bounds = stage.getBoundingClientRect();
         const width = Math.max(bounds.width, 1);
         const height = Math.max(bounds.height, 1);
-        camera = new three.PerspectiveCamera(35, width / height, 0.1, 100);
-        camera.position.set(0, 0.2, 9);
-        camera.lookAt(0, 0.2, 0);
+        camera = new three.PerspectiveCamera(45, width / height, 0.1, 100);
+        camera.position.set(0, 0, 8.8);
+        camera.lookAt(0, 0, 0);
 
         renderer = new three.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height);
         renderer.setClearAlpha(0);
+        texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
         mount.appendChild(renderer.domElement);
 
         scene.add(new three.AmbientLight(new three.Color(colors.text), 1.8));
@@ -315,55 +327,56 @@ function Contact() {
           roughness: 0.42,
           metalness: 0.12
         });
-        const faceMaterial = new three.MeshStandardMaterial({
+        faceMaterial = new three.MeshStandardMaterial({
           map: texture,
           roughness: 0.62,
           metalness: 0.04
         });
 
-        const loopCurve = new three.CatmullRomCurve3([
-          new three.Vector3(0, 2.82, 0),
-          new three.Vector3(-0.42, 2.7, 0),
-          new three.Vector3(-0.46, 2.2, 0),
-          new three.Vector3(-0.3, 1.75, 0),
-          new three.Vector3(0, 1.55, 0),
-          new three.Vector3(0.3, 1.75, 0),
-          new three.Vector3(0.46, 2.2, 0),
-          new three.Vector3(0.42, 2.7, 0),
-          new three.Vector3(0, 2.82, 0)
-        ]);
-        scene.add(new three.Mesh(
-          new three.TubeGeometry(loopCurve, 64, 0.105, 12, false),
-          strapMaterial
-        ));
-
-        const anchor = new three.Mesh(new three.SphereGeometry(0.11, 20, 16), metalMaterial);
-        anchor.position.set(0, 2.82, 0.02);
-        scene.add(anchor);
+        const anchorBar = new three.Mesh(
+          new three.CylinderGeometry(0.035, 0.035, 1.9, 12),
+          metalMaterial
+        );
+        anchorBar.rotation.z = Math.PI / 2;
+        anchorBar.position.set(0, 2.82, 0.02);
+        scene.add(anchorBar);
+        [-0.9, 0.9].forEach((x) => {
+          const anchor = new three.Mesh(new three.SphereGeometry(0.09, 16, 12), metalMaterial);
+          anchor.position.set(x, 2.82, 0.04);
+          scene.add(anchor);
+        });
 
         swing = new three.Group();
         swing.position.set(0, 1.55, 0);
         scene.add(swing);
 
-        const tether = new three.Mesh(
-          new three.CylinderGeometry(0.055, 0.055, 0.82, 16),
-          strapMaterial
-        );
-        tether.position.y = -0.41;
-        swing.add(tether);
-
-        const clasp = new three.Mesh(new three.TorusGeometry(0.16, 0.038, 10, 28), metalMaterial);
-        clasp.position.set(0, -0.91, 0.02);
-        swing.add(clasp);
+        const buckle = new three.Mesh(new three.BoxGeometry(0.46, 0.14, 0.1), metalMaterial);
+        buckle.position.set(0, -0.06, 0.08);
+        swing.add(buckle);
+        const swivelRing = new three.Mesh(new three.TorusGeometry(0.13, 0.035, 10, 28), metalMaterial);
+        swivelRing.position.set(0, -0.25, 0.08);
+        swing.add(swivelRing);
         const claspBar = new three.Mesh(
-          new three.CylinderGeometry(0.035, 0.035, 0.34, 12),
+          new three.CylinderGeometry(0.035, 0.035, 0.46, 12),
           metalMaterial
         );
-        claspBar.position.set(0, -1.12, 0.03);
+        claspBar.position.set(0, -0.55, 0.08);
         swing.add(claspBar);
+        const claspRing = new three.Mesh(new three.TorusGeometry(0.11, 0.03, 10, 24), metalMaterial);
+        claspRing.position.set(0, -0.82, 0.1);
+        swing.add(claspRing);
+        const cardHook = new three.Mesh(
+          new three.CylinderGeometry(0.03, 0.03, 0.24, 12),
+          metalMaterial
+        );
+        cardHook.position.set(0, -0.99, 0.16);
+        swing.add(cardHook);
+        const cardSlot = new three.Mesh(new three.TorusGeometry(0.1, 0.025, 10, 24), metalMaterial);
+        cardSlot.position.set(0, -1.1, 0.19);
+        swing.add(cardSlot);
 
-        const cardWidth = 1.95;
         const cardHeight = 2.92;
+        const cardWidth = cardHeight * 54 / 86;
         const radius = 0.13;
         const cardShape = new three.Shape();
         cardShape.moveTo(-cardWidth / 2 + radius, -cardHeight / 2);
@@ -394,20 +407,83 @@ function Contact() {
         cardFace.position.set(0, -2.56, 0.17);
         swing.add(cardFace);
 
-        const mountDetails = new three.Group();
-        mountDetails.position.set(0, -1.15, 0.18);
-        const attachment = new three.Mesh(
-          new three.CylinderGeometry(0.035, 0.035, 0.28, 12),
-          metalMaterial
-        );
-        attachment.rotation.z = Math.PI / 2;
-        mountDetails.add(attachment);
-        swing.add(mountDetails);
+        if (cardArtworkSource) {
+          cardArtworkTexture = new three.TextureLoader().load(
+            cardArtworkSource,
+            (loadedTexture) => {
+              if (cancelled) {
+                loadedTexture.dispose();
+                return;
+              }
+              loadedTexture.colorSpace = three.SRGBColorSpace;
+              loadedTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+              faceMaterial.map = loadedTexture;
+              faceMaterial.needsUpdate = true;
+              texture.dispose();
+              texture = null;
+              requestFrame();
+            },
+            undefined,
+            (error) => {
+              if (cancelled) return;
+              console.error('Unable to load the ID card artwork.', error);
+              setSceneError(contact.lanyard.loadErrorMessage);
+            }
+          );
+        }
+
+        const ribbonSegments = 18;
+        const ribbons = [-1, 1].map((side) => {
+          const positions = new Float32Array((ribbonSegments + 1) * 2 * 3);
+          const indices = [];
+          for (let index = 0; index < ribbonSegments; index += 1) {
+            const first = index * 2;
+            indices.push(first, first + 1, first + 2, first + 1, first + 3, first + 2);
+          }
+          const geometry = new three.BufferGeometry();
+          geometry.setAttribute('position', new three.BufferAttribute(positions, 3));
+          geometry.setIndex(indices);
+          scene.add(new three.Mesh(geometry, strapMaterial));
+          return {
+            side,
+            positions,
+            geometry,
+            start: new three.Vector3(side * 0.9, 2.82, 0.05),
+            end: new three.Vector3()
+          };
+        });
+        updateRibbons = () => {
+          ribbons.forEach((ribbon) => {
+            swing.localToWorld(ribbon.end.set(ribbon.side * 0.16, -0.06, 0.1));
+            const directionX = ribbon.end.x - ribbon.start.x;
+            const directionY = ribbon.end.y - ribbon.start.y;
+            const length = Math.hypot(directionX, directionY) || 1;
+            const halfWidth = 0.09;
+            const offsetX = -directionY / length * halfWidth;
+            const offsetY = directionX / length * halfWidth;
+            for (let index = 0; index <= ribbonSegments; index += 1) {
+              const progress = index / ribbonSegments;
+              const x = ribbon.start.x + directionX * progress;
+              const y = ribbon.start.y + directionY * progress;
+              const z = ribbon.start.z + (ribbon.end.z - ribbon.start.z) * progress
+                + Math.sin(progress * Math.PI) * 0.025;
+              const vertex = index * 6;
+              ribbon.positions[vertex] = x + offsetX;
+              ribbon.positions[vertex + 1] = y + offsetY;
+              ribbon.positions[vertex + 2] = z;
+              ribbon.positions[vertex + 3] = x - offsetX;
+              ribbon.positions[vertex + 4] = y - offsetY;
+              ribbon.positions[vertex + 5] = z;
+            }
+            ribbon.geometry.attributes.position.needsUpdate = true;
+            ribbon.geometry.computeVertexNormals();
+          });
+        };
 
         raycasterRef.current = new three.Raycaster();
         pointerRef.current = new three.Vector2();
         const element = renderer.domElement;
-        const cardImageLabel = cardImageSource
+        const cardImageLabel = cardArtworkSource
           ? portfolioData.images.lanyard.alt
           : portfolioData.images.lanyard.fallbackLabel;
         element.setAttribute(
@@ -572,6 +648,7 @@ function Contact() {
         profileImage.onload = null;
         profileImage.onerror = null;
       }
+      cardArtworkTexture?.dispose();
 
       if (scene) {
         scene.traverse((object) => {
