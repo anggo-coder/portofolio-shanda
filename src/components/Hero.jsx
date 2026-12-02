@@ -5,15 +5,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { portfolioData } from '../data/portfolioData';
 import { scrollToId } from '../lib/scroll';
 import { useReducedMotion } from '../lib/useReducedMotion';
-import ImageFrame from './ImageFrame';
 import './Hero.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Hero = () => {
   const sectionRef = useRef(null);
-  const copyRef = useRef(null);
-  const visualRef = useRef(null);
+  const backgroundRef = useRef(null);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -32,16 +30,10 @@ const Hero = () => {
       });
 
       timeline.fromTo(
-        visualRef.current,
+        backgroundRef.current,
         { scale: 1.14 },
         { scale: 1, duration: 1, ease: 'none' },
         0
-      );
-      timeline.fromTo(
-        copyRef.current,
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, ease: 'none' },
-        0.18
       );
     }, sectionRef);
 
@@ -49,9 +41,19 @@ const Hero = () => {
   }, [reducedMotion]);
 
   return (
-    <section className='hero' id='hero' ref={sectionRef}>
+    <section className='hero' id='beranda' ref={sectionRef}>
+      <img
+        className='hero-background'
+        src={portfolioData.images.hero.src}
+        alt={portfolioData.images.hero.alt}
+        width='2752'
+        height='1536'
+        fetchPriority='high'
+        decoding='async'
+        ref={backgroundRef}
+      />
       <div className='hero-stage'>
-        <div className='hero-copy' ref={copyRef}>
+        <div className='hero-copy'>
           <h1 className='hero-title'>{portfolioData.hero.title}</h1>
           <p className='hero-subtitle'>{portfolioData.hero.subtitle}</p>
           <div className='hero-actions'>
@@ -64,16 +66,6 @@ const Hero = () => {
               {portfolioData.hero.secondaryButton}
             </button>
           </div>
-        </div>
-        <div className='hero-visual-motion' ref={visualRef}>
-          <ImageFrame
-            className='hero-visual'
-            image={portfolioData.images.hero}
-            alt={portfolioData.images.hero.alt}
-            fallbackLabel={portfolioData.images.hero.fallbackLabel}
-            caption={portfolioData.hero.visualLabel}
-            priority
-          />
         </div>
       </div>
     </section>

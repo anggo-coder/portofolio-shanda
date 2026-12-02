@@ -1,25 +1,67 @@
 .hero {
-  display: block;
+  position: relative;
+  isolation: isolate;
   width: 100%;
-  min-height: 138svh;
-  margin: 0 auto;
-  padding: 1.5rem clamp(1.25rem, 7vw, 7rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: 38svh;
+  overflow: hidden;
+}
+
+.hero-background {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  transform-origin: center bottom;
+}
+
+.hero::before,
+.hero::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.hero::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-bg) 76%, transparent) 0%,
+    color-mix(in srgb, var(--color-bg) 64%, transparent) 62%,
+    transparent 92%
+  );
+}
+
+.hero::after {
+  background: linear-gradient(
+    180deg,
+    transparent 58%,
+    color-mix(in srgb, var(--color-bg) 72%, transparent) 82%,
+    var(--color-bg) 100%
+  );
 }
 
 .hero-stage {
   position: sticky;
-  top: 4rem;
-  display: grid;
-  min-height: calc(100svh - 4rem);
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.9fr);
-  align-items: center;
-  gap: clamp(2rem, 7vw, 6rem);
-  max-width: 82rem;
-  margin: 0 auto;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  box-sizing: border-box;
+  align-items: flex-start;
+  padding: clamp(7.5rem, 18vh, 11rem) clamp(1.25rem, 7vw, 7rem) 2rem;
 }
 
 .hero-copy {
-  min-width: 0;
+  width: min(100%, 48rem);
+  color: var(--color-text);
+  opacity: 1;
 }
 
 .hero-title {
@@ -27,14 +69,14 @@
   margin: 0;
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-size: clamp(2.375rem, 7vw, 5rem);
   line-height: 1;
 }
 
 .hero-subtitle {
   max-width: 36rem;
   margin: var(--space-4) 0 0;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   font-size: clamp(1rem, 2vw, 1.25rem);
   line-height: 1.65;
 }
@@ -58,7 +100,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   font: inherit;
-  transition: transform 180ms ease, opacity 180ms ease;
+  transition: transform 180ms ease;
 }
 
 .primary-button {
@@ -75,48 +117,11 @@
 .primary-button:hover,
 .secondary-button:hover {
   transform: translateY(-0.15rem);
-  opacity: 0.88;
 }
 
 .primary-button:active,
 .secondary-button:active {
   transform: translateY(0);
-  opacity: 0.76;
-}
-
-.hero-visual-motion {
-  min-width: 0;
-  display: grid;
-  justify-items: center;
-  transform-origin: center;
-}
-
-.hero-visual {
-  width: min(100%, 25rem);
-  aspect-ratio: 4 / 5;
-  min-height: 20rem;
-  margin: 0;
-}
-
-.hero-visual::after {
-  position: absolute;
-  z-index: 1;
-  inset: 62% 0 0;
-  background: linear-gradient(180deg, transparent, var(--color-bg));
-  content: '';
-  pointer-events: none;
-}
-
-.hero-visual .image-frame__caption {
-  z-index: 2;
-  padding: var(--space-2);
-  border-radius: var(--radius-control);
-  background: var(--color-bg);
-}
-
-.hero-visual .image-frame__placeholder {
-  z-index: 2;
-  bottom: 5.5rem;
 }
 
 .primary-button:focus-visible,
@@ -125,29 +130,22 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 48rem) {
-  .hero {
-    min-height: 138svh;
-    padding-block: 1rem;
+@media (max-width: 38rem) {
+  .hero::before {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-bg) 80%, transparent) 0%,
+      color-mix(in srgb, var(--color-bg) 66%, transparent) 60%,
+      transparent 94%
+    );
   }
 
   .hero-stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    justify-items: center;
-    gap: var(--space-3);
-    padding-block: 0.5rem;
-    text-align: center;
-  }
-
-  .hero-copy {
-    width: min(100%, 36rem);
+    padding: 7rem 1.25rem 1.5rem;
   }
 
   .hero-title {
-    max-width: 14ch;
-    margin-inline: auto;
-    font-size: clamp(2.125rem, 10vw, 3.5rem);
+    font-size: clamp(2.25rem, 10vw, 3.5rem);
   }
 
   .hero-subtitle {
@@ -155,20 +153,7 @@
   }
 
   .hero-actions {
-    justify-content: center;
     margin-top: var(--space-3);
-  }
-
-  .hero-visual {
-    width: min(100%, 15rem);
-    min-height: 0;
-    aspect-ratio: 1 / 1.05;
-  }
-}
-
-@media (max-width: 38rem) {
-  .hero-stage {
-    gap: var(--space-2);
   }
 
   .primary-button,
@@ -180,13 +165,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero {
-    min-height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-bottom: 0;
   }
 
   .hero-stage {
     position: relative;
     top: auto;
-    min-height: auto;
   }
 
   .primary-button,

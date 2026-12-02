@@ -890,7 +890,7 @@ function Contact() {
 
         <div className="contact-footer">
           <span>{contact.footer.text}</span>
-          <a className="contact-back-to-top" href="#hero">
+          <a className="contact-back-to-top" href="#beranda">
             <ArrowUp aria-hidden="true" size={18} />
             <span>{contact.footer.backToTop}</span>
           </a>

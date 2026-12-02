@@ -9,8 +9,7 @@ export const portfolioData = {
   images: {
     hero: {
       src: heroImage,
-      alt: 'Contoh: visual utama Hero Aulia Shanda',
-      fallbackLabel: 'Contoh: visual Hero belum tersedia.'
+      alt: 'Contoh: visual utama Hero Aulia Shanda'
     },
     profile: {
       src: `${imageDirectory}/aulia-shanda-profile.webp`,
@@ -31,7 +30,7 @@ export const portfolioData = {
   nav: {
     logo: 'Aulia Shanda',
     links: [
-      { id: 'hero', label: 'Beranda' },
+      { id: 'beranda', label: 'Beranda' },
       { id: 'profil', label: 'Profil' },
       { id: 'roadmap', label: 'Pendidikan' },
       { id: 'karya', label: 'Karya' },
@@ -42,8 +41,7 @@ export const portfolioData = {
     title: 'Portofolio Aulia Shanda',
     subtitle: 'Mahasiswa Ilmu Komunikasi di UPN Veteran Jawa Timur.',
     primaryButton: 'Lihat kategori karya',
-    secondaryButton: 'Hubungi Aulia',
-    visualLabel: 'Contoh: visual pembuka portofolio'
+    secondaryButton: 'Hubungi Aulia'
   },
   profile: {
     title: 'Profil',
