@@ -70,6 +70,24 @@ function roundedRectPath(context, x, y, width, height, radius) {
   context.closePath();
 }
 
+function setNormalizedPlanarUVs(geometry) {
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox;
+  const positions = geometry.attributes.position;
+  const uvs = geometry.attributes.uv;
+  const width = max.x - min.x || 1;
+  const height = max.y - min.y || 1;
+
+  for (let index = 0; index < positions.count; index += 1) {
+    uvs.setXY(
+      index,
+      (positions.getX(index) - min.x) / width,
+      (positions.getY(index) - min.y) / height
+    );
+  }
+  uvs.needsUpdate = true;
+}
+
 function drawCardTexture(context, canvas, image, contact, colors) {
   const width = canvas.width;
   const height = canvas.height;
@@ -360,6 +378,7 @@ function Contact() {
         fabricTexture.colorSpace = three.SRGBColorSpace;
         fabricTexture.wrapS = three.RepeatWrapping;
         fabricTexture.wrapT = three.RepeatWrapping;
+        fabricTexture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
         const strapMaterial = new three.MeshStandardMaterial({
           map: fabricTexture,
@@ -378,18 +397,6 @@ function Contact() {
           metalness: 0,
           transparent: true
         });
-
-        const collarShape = new three.Shape();
-        collarShape.absellipse(0, 0, 0.96, 0.24, 0, Math.PI * 2, false, 0);
-        const collarOpening = new three.Path();
-        collarOpening.absellipse(0, 0, 0.82, 0.1, 0, Math.PI * 2, true, 0);
-        collarShape.holes.push(collarOpening);
-        const collar = new three.Mesh(
-          new three.ExtrudeGeometry(collarShape, { depth: 0.07, bevelEnabled: false }),
-          strapMaterial
-        );
-        collar.position.set(0, 2.82, 0.02);
-        scene.add(collar);
 
         swing = new three.Group();
         swing.position.set(0, 1.55, 0);
@@ -423,25 +430,20 @@ function Contact() {
         card.position.y = -2.56;
         swing.add(card);
 
+        const cardFaceGeometry = new three.ShapeGeometry(cardShape);
+        setNormalizedPlanarUVs(cardFaceGeometry);
         const cardFace = new three.Mesh(
-          new three.ShapeGeometry(cardShape),
+          cardFaceGeometry,
           faceMaterial
         );
-        cardFace.scale.set((cardWidth - 0.06) / cardWidth, (cardHeight - 0.06) / cardHeight, 1);
         cardFace.position.set(0, -2.56, 0.17);
         swing.add(cardFace);
 
-        const tabShape = new three.Shape();
-        tabShape.absellipse(0, 0, 0.16, 0.25, 0, Math.PI * 2, false, 0);
-        const tabOpening = new three.Path();
-        tabOpening.absellipse(0, 0, 0.07, 0.11, 0, Math.PI * 2, true, 0);
-        tabShape.holes.push(tabOpening);
-        const fabricTab = new three.Mesh(
-          new three.ExtrudeGeometry(tabShape, { depth: 0.05, bevelEnabled: false }),
-          strapMaterial
-        );
-        fabricTab.position.set(0, -1.38, 0.22);
-        swing.add(fabricTab);
+        const backFaceGeometry = cardFaceGeometry.clone();
+        const cardBackFace = new three.Mesh(backFaceGeometry, faceMaterial);
+        cardBackFace.position.set(0, -2.56, -0.05);
+        cardBackFace.rotation.y = Math.PI;
+        swing.add(cardBackFace);
 
         if (cardArtworkSource) {
           cardArtworkTexture = new three.TextureLoader().load(
@@ -468,61 +470,80 @@ function Contact() {
           );
         }
 
-        const ribbonSegments = 18;
-        const ribbons = [-1, 1].map((side) => {
-          const positions = new Float32Array((ribbonSegments + 1) * 2 * 3);
-          const uvs = new Float32Array((ribbonSegments + 1) * 2 * 2);
-          const indices = [];
-          for (let index = 0; index < ribbonSegments; index += 1) {
-            const first = index * 2;
-            indices.push(first, first + 1, first + 2, first + 1, first + 3, first + 2);
-          }
-          for (let index = 0; index <= ribbonSegments; index += 1) {
-            const uv = index * 4;
-            uvs[uv] = 0;
-            uvs[uv + 1] = index / ribbonSegments * 5;
-            uvs[uv + 2] = 1;
-            uvs[uv + 3] = index / ribbonSegments * 5;
-          }
-          const geometry = new three.BufferGeometry();
-          geometry.setAttribute('position', new three.BufferAttribute(positions, 3));
-          geometry.setAttribute('uv', new three.BufferAttribute(uvs, 2));
-          geometry.setIndex(indices);
-          scene.add(new three.Mesh(geometry, strapMaterial));
-          return {
-            side,
-            positions,
-            geometry,
-            start: new three.Vector3(side * 0.74, 2.68, 0.08),
-            end: new three.Vector3()
-          };
-        });
+        const ribbonSteps = [1, 1, 20, 1, 20, 1, 1];
+        const ribbonPointCount = ribbonSteps.reduce((total, steps) => total + steps, 0);
+        const ribbonPositions = new Float32Array(ribbonPointCount * 2 * 3);
+        const ribbonUvs = new Float32Array(ribbonPointCount * 2 * 2);
+        const ribbonIndices = [];
+        for (let index = 0; index < ribbonPointCount; index += 1) {
+          const next = (index + 1) % ribbonPointCount;
+          const first = index * 2;
+          const second = next * 2;
+          ribbonIndices.push(first, first + 1, second, first + 1, second + 1, second);
+          const uv = index * 4;
+          const distance = index / ribbonPointCount * 16;
+          ribbonUvs[uv] = 0;
+          ribbonUvs[uv + 1] = distance;
+          ribbonUvs[uv + 2] = 1;
+          ribbonUvs[uv + 3] = distance;
+        }
+        const ribbonGeometry = new three.BufferGeometry();
+        ribbonGeometry.setAttribute('position', new three.BufferAttribute(ribbonPositions, 3));
+        ribbonGeometry.setAttribute('uv', new three.BufferAttribute(ribbonUvs, 2));
+        ribbonGeometry.setIndex(ribbonIndices);
+        scene.add(new three.Mesh(ribbonGeometry, strapMaterial));
         updateRibbons = () => {
-          ribbons.forEach((ribbon) => {
-            swing.localToWorld(ribbon.end.set(ribbon.side * 0.1, -1.12, 0.22));
-            const directionX = ribbon.end.x - ribbon.start.x;
-            const directionY = ribbon.end.y - ribbon.start.y;
-            const length = Math.hypot(directionX, directionY) || 1;
-            const halfWidth = 0.1;
-            const offsetX = -directionY / length * halfWidth;
-            const offsetY = directionX / length * halfWidth;
-            for (let index = 0; index <= ribbonSegments; index += 1) {
-              const progress = index / ribbonSegments;
-              const x = ribbon.start.x + directionX * progress;
-              const y = ribbon.start.y + directionY * progress;
-              const z = ribbon.start.z + (ribbon.end.z - ribbon.start.z) * progress
-                + Math.sin(progress * Math.PI) * 0.025;
-              const vertex = index * 6;
-              ribbon.positions[vertex] = x + offsetX;
-              ribbon.positions[vertex + 1] = y + offsetY;
-              ribbon.positions[vertex + 2] = z;
-              ribbon.positions[vertex + 3] = x - offsetX;
-              ribbon.positions[vertex + 4] = y - offsetY;
-              ribbon.positions[vertex + 5] = z;
+          const leftAnchor = swing.localToWorld(new three.Vector3(-0.12, -1.38, 0.22));
+          const rightAnchor = swing.localToWorld(new three.Vector3(0.12, -1.38, 0.22));
+          const center = new three.Vector3(0, 2.96, 0.08);
+          const leftTop = new three.Vector3(-0.74, 2.96, 0.08);
+          const leftFold = new three.Vector3(-0.9, 2.78, 0.08);
+          const rightFold = new three.Vector3(0.9, 2.78, 0.08);
+          const rightTop = new three.Vector3(0.74, 2.96, 0.08);
+          const path = [];
+          const addSegment = (start, end, steps, curve = 0) => {
+            for (let index = 0; index < steps; index += 1) {
+              const progress = index / steps;
+              const point = start.clone().lerp(end, progress);
+              point.z += Math.sin(progress * Math.PI) * curve;
+              path.push(point);
             }
-            ribbon.geometry.attributes.position.needsUpdate = true;
-            ribbon.geometry.computeVertexNormals();
-          });
+          };
+
+          addSegment(center, leftTop, ribbonSteps[0]);
+          addSegment(leftTop, leftFold, ribbonSteps[1]);
+          addSegment(leftFold, leftAnchor, ribbonSteps[2], 0.035);
+          addSegment(leftAnchor, rightAnchor, ribbonSteps[3]);
+          addSegment(rightAnchor, rightFold, ribbonSteps[4], 0.035);
+          addSegment(rightFold, rightTop, ribbonSteps[5]);
+          addSegment(rightTop, center, ribbonSteps[6]);
+
+          for (let index = 0; index < ribbonPointCount; index += 1) {
+            const previous = path[(index + ribbonPointCount - 1) % ribbonPointCount];
+            const current = path[index];
+            const next = path[(index + 1) % ribbonPointCount];
+            const beforeLength = Math.hypot(current.x - previous.x, current.y - previous.y) || 1;
+            const afterLength = Math.hypot(next.x - current.x, next.y - current.y) || 1;
+            const beforeX = -(current.y - previous.y) / beforeLength;
+            const beforeY = (current.x - previous.x) / beforeLength;
+            const afterX = -(next.y - current.y) / afterLength;
+            const afterY = (next.x - current.x) / afterLength;
+            const miterLength = Math.hypot(beforeX + afterX, beforeY + afterY) || 1;
+            const miterX = (beforeX + afterX) / miterLength;
+            const miterY = (beforeY + afterY) / miterLength;
+            const miterScale = 0.13 / Math.max(miterX * afterX + miterY * afterY, 0.4);
+            const offsetX = miterX * miterScale;
+            const offsetY = miterY * miterScale;
+            const vertex = index * 6;
+            ribbonPositions[vertex] = current.x + offsetX;
+            ribbonPositions[vertex + 1] = current.y + offsetY;
+            ribbonPositions[vertex + 2] = current.z;
+            ribbonPositions[vertex + 3] = current.x - offsetX;
+            ribbonPositions[vertex + 4] = current.y - offsetY;
+            ribbonPositions[vertex + 5] = current.z;
+          }
+          ribbonGeometry.attributes.position.needsUpdate = true;
+          ribbonGeometry.computeVertexNormals();
         };
 
         raycasterRef.current = new three.Raycaster();
@@ -697,11 +718,20 @@ function Contact() {
       cardArtworkTexture?.dispose();
 
       if (scene) {
+        const disposedGeometries = new Set();
+        const disposedMaterials = new Set();
         scene.traverse((object) => {
-          if (object.geometry) object.geometry.dispose();
+          if (object.geometry && !disposedGeometries.has(object.geometry)) {
+            disposedGeometries.add(object.geometry);
+            object.geometry.dispose();
+          }
           if (object.material) {
             const materials = Array.isArray(object.material) ? object.material : [object.material];
-            materials.forEach((material) => material.dispose());
+            materials.forEach((material) => {
+              if (disposedMaterials.has(material)) return;
+              disposedMaterials.add(material);
+              material.dispose();
+            });
           }
         });
       }
