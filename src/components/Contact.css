@@ -1,6 +1,6 @@
 .contact-section {
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
   padding: 0 clamp(1.25rem, 7vw, 7rem);
 }
 
@@ -31,13 +31,14 @@
 
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
   gap: clamp(2rem, 6vw, 5rem);
 }
 
 .contact-details {
   display: grid;
+  width: 100%;
   justify-items: center;
   gap: var(--space-4);
   min-width: 0;

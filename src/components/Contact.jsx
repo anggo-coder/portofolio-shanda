@@ -150,6 +150,35 @@ function drawCardTexture(context, canvas, image, contact, colors) {
   context.fillText(contact.lanyard.note, 96, 1130, width - 192);
 }
 
+function drawFabricTexture(context, canvas, colors) {
+  context.fillStyle = colors.surface;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = colors.accent;
+  context.globalAlpha = 0.28;
+  context.lineWidth = 2;
+  for (let offset = -canvas.height; offset < canvas.width; offset += 12) {
+    context.beginPath();
+    context.moveTo(offset, 0);
+    context.lineTo(offset + canvas.height, canvas.height);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(offset + canvas.height, 0);
+    context.lineTo(offset, canvas.height);
+    context.stroke();
+  }
+  context.globalAlpha = 0.72;
+  context.lineWidth = 1.5;
+  context.setLineDash([3, 5]);
+  [8, canvas.width - 8].forEach((x) => {
+    context.beginPath();
+    context.moveTo(x, 0);
+    context.lineTo(x, canvas.height);
+    context.stroke();
+  });
+  context.setLineDash([]);
+  context.globalAlpha = 1;
+}
+
 function Contact() {
   const { contact } = portfolioData;
   const reducedMotion = useReducedMotion();
@@ -177,6 +206,7 @@ function Contact() {
     let cancelled = false;
     let initialized = false;
     let observer;
+    let resizeObserver;
     let three;
     let renderer;
     let scene;
@@ -184,6 +214,7 @@ function Contact() {
     let swing;
     let card;
     let texture;
+    let fabricTexture;
     let cardArtworkTexture;
     let faceMaterial;
     let profileImage;
@@ -193,7 +224,6 @@ function Contact() {
     let dragging = false;
     let activePointerId = null;
     let dragOrigin = null;
-    let resizeHandler;
     let contextLostHandler;
     let pointerDownHandler;
     let pointerMoveHandler;
@@ -204,6 +234,10 @@ function Contact() {
     const angles = { x: 0, y: 0, z: 0 };
     const velocities = { x: 0, y: 0, z: 0 };
     const targets = { x: 0, y: 0, z: 0 };
+    const angleLimits = { x: 0.22, y: 0.16, z: 0.32 };
+    const setTarget = (axis, value) => {
+      targets[axis] = Math.max(-angleLimits[axis], Math.min(angleLimits[axis], value));
+    };
     const raycasterRef = { current: null };
     const pointerRef = { current: null };
 
@@ -225,6 +259,10 @@ function Contact() {
         const acceleration = (targets[axis] - angles[axis]) * 15 - velocities[axis] * 5;
         velocities[axis] += acceleration * delta;
         angles[axis] += velocities[axis] * delta;
+        if (Math.abs(angles[axis]) > angleLimits[axis]) {
+          angles[axis] = Math.sign(angles[axis]) * angleLimits[axis];
+          velocities[axis] = 0;
+        }
       });
 
       if (swing) swing.rotation.set(angles.x, angles.y, angles.z);
@@ -294,7 +332,7 @@ function Contact() {
         const width = Math.max(bounds.width, 1);
         const height = Math.max(bounds.height, 1);
         camera = new three.PerspectiveCamera(45, width / height, 0.1, 100);
-        camera.position.set(0, 0, 8.8);
+        camera.position.set(0, 0, 11);
         camera.lookAt(0, 0, 0);
 
         renderer = new three.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -312,68 +350,50 @@ function Contact() {
         fillLight.position.set(3, 0, 4);
         scene.add(fillLight);
 
+        const fabricCanvas = document.createElement('canvas');
+        fabricCanvas.width = 128;
+        fabricCanvas.height = 128;
+        const fabricContext = fabricCanvas.getContext('2d');
+        if (!fabricContext) throw new Error('Unable to create the woven lanyard texture.');
+        drawFabricTexture(fabricContext, fabricCanvas, colors);
+        fabricTexture = new three.CanvasTexture(fabricCanvas);
+        fabricTexture.colorSpace = three.SRGBColorSpace;
+        fabricTexture.wrapS = three.RepeatWrapping;
+        fabricTexture.wrapT = three.RepeatWrapping;
+
         const strapMaterial = new three.MeshStandardMaterial({
-          color: new three.Color(colors.accent),
-          roughness: 0.66,
-          metalness: 0.12
-        });
-        const metalMaterial = new three.MeshStandardMaterial({
-          color: new three.Color(colors.muted),
-          roughness: 0.28,
-          metalness: 0.78
+          map: fabricTexture,
+          roughness: 0.85,
+          metalness: 0,
+          side: three.DoubleSide
         });
         const cardMaterial = new three.MeshStandardMaterial({
           color: new three.Color(colors.surface),
-          roughness: 0.42,
-          metalness: 0.12
+          roughness: 0.85,
+          metalness: 0
         });
         faceMaterial = new three.MeshStandardMaterial({
           map: texture,
-          roughness: 0.62,
-          metalness: 0.04
+          roughness: 0.85,
+          metalness: 0,
+          transparent: true
         });
 
-        const anchorBar = new three.Mesh(
-          new three.CylinderGeometry(0.035, 0.035, 1.9, 12),
-          metalMaterial
+        const collarShape = new three.Shape();
+        collarShape.absellipse(0, 0, 0.96, 0.24, 0, Math.PI * 2, false, 0);
+        const collarOpening = new three.Path();
+        collarOpening.absellipse(0, 0, 0.82, 0.1, 0, Math.PI * 2, true, 0);
+        collarShape.holes.push(collarOpening);
+        const collar = new three.Mesh(
+          new three.ExtrudeGeometry(collarShape, { depth: 0.07, bevelEnabled: false }),
+          strapMaterial
         );
-        anchorBar.rotation.z = Math.PI / 2;
-        anchorBar.position.set(0, 2.82, 0.02);
-        scene.add(anchorBar);
-        [-0.9, 0.9].forEach((x) => {
-          const anchor = new three.Mesh(new three.SphereGeometry(0.09, 16, 12), metalMaterial);
-          anchor.position.set(x, 2.82, 0.04);
-          scene.add(anchor);
-        });
+        collar.position.set(0, 2.82, 0.02);
+        scene.add(collar);
 
         swing = new three.Group();
         swing.position.set(0, 1.55, 0);
         scene.add(swing);
-
-        const buckle = new three.Mesh(new three.BoxGeometry(0.46, 0.14, 0.1), metalMaterial);
-        buckle.position.set(0, -0.06, 0.08);
-        swing.add(buckle);
-        const swivelRing = new three.Mesh(new three.TorusGeometry(0.13, 0.035, 10, 28), metalMaterial);
-        swivelRing.position.set(0, -0.25, 0.08);
-        swing.add(swivelRing);
-        const claspBar = new three.Mesh(
-          new three.CylinderGeometry(0.035, 0.035, 0.46, 12),
-          metalMaterial
-        );
-        claspBar.position.set(0, -0.55, 0.08);
-        swing.add(claspBar);
-        const claspRing = new three.Mesh(new three.TorusGeometry(0.11, 0.03, 10, 24), metalMaterial);
-        claspRing.position.set(0, -0.82, 0.1);
-        swing.add(claspRing);
-        const cardHook = new three.Mesh(
-          new three.CylinderGeometry(0.03, 0.03, 0.24, 12),
-          metalMaterial
-        );
-        cardHook.position.set(0, -0.99, 0.16);
-        swing.add(cardHook);
-        const cardSlot = new three.Mesh(new three.TorusGeometry(0.1, 0.025, 10, 24), metalMaterial);
-        cardSlot.position.set(0, -1.1, 0.19);
-        swing.add(cardSlot);
 
         const cardHeight = 2.92;
         const cardWidth = cardHeight * 54 / 86;
@@ -388,6 +408,9 @@ function Contact() {
         cardShape.quadraticCurveTo(-cardWidth / 2, cardHeight / 2, -cardWidth / 2, cardHeight / 2 - radius);
         cardShape.lineTo(-cardWidth / 2, -cardHeight / 2 + radius);
         cardShape.quadraticCurveTo(-cardWidth / 2, -cardHeight / 2, -cardWidth / 2 + radius, -cardHeight / 2);
+        const cardOpening = new three.Path();
+        cardOpening.absellipse(0, cardHeight / 2 - 0.28, 0.08, 0.1, 0, Math.PI * 2, true, 0);
+        cardShape.holes.push(cardOpening);
 
         const cardGeometry = new three.ExtrudeGeometry(cardShape, {
           depth: 0.12,
@@ -401,11 +424,24 @@ function Contact() {
         swing.add(card);
 
         const cardFace = new three.Mesh(
-          new three.PlaneGeometry(cardWidth - 0.06, cardHeight - 0.06),
+          new three.ShapeGeometry(cardShape),
           faceMaterial
         );
+        cardFace.scale.set((cardWidth - 0.06) / cardWidth, (cardHeight - 0.06) / cardHeight, 1);
         cardFace.position.set(0, -2.56, 0.17);
         swing.add(cardFace);
+
+        const tabShape = new three.Shape();
+        tabShape.absellipse(0, 0, 0.16, 0.25, 0, Math.PI * 2, false, 0);
+        const tabOpening = new three.Path();
+        tabOpening.absellipse(0, 0, 0.07, 0.11, 0, Math.PI * 2, true, 0);
+        tabShape.holes.push(tabOpening);
+        const fabricTab = new three.Mesh(
+          new three.ExtrudeGeometry(tabShape, { depth: 0.05, bevelEnabled: false }),
+          strapMaterial
+        );
+        fabricTab.position.set(0, -1.38, 0.22);
+        swing.add(fabricTab);
 
         if (cardArtworkSource) {
           cardArtworkTexture = new three.TextureLoader().load(
@@ -435,30 +471,39 @@ function Contact() {
         const ribbonSegments = 18;
         const ribbons = [-1, 1].map((side) => {
           const positions = new Float32Array((ribbonSegments + 1) * 2 * 3);
+          const uvs = new Float32Array((ribbonSegments + 1) * 2 * 2);
           const indices = [];
           for (let index = 0; index < ribbonSegments; index += 1) {
             const first = index * 2;
             indices.push(first, first + 1, first + 2, first + 1, first + 3, first + 2);
           }
+          for (let index = 0; index <= ribbonSegments; index += 1) {
+            const uv = index * 4;
+            uvs[uv] = 0;
+            uvs[uv + 1] = index / ribbonSegments * 5;
+            uvs[uv + 2] = 1;
+            uvs[uv + 3] = index / ribbonSegments * 5;
+          }
           const geometry = new three.BufferGeometry();
           geometry.setAttribute('position', new three.BufferAttribute(positions, 3));
+          geometry.setAttribute('uv', new three.BufferAttribute(uvs, 2));
           geometry.setIndex(indices);
           scene.add(new three.Mesh(geometry, strapMaterial));
           return {
             side,
             positions,
             geometry,
-            start: new three.Vector3(side * 0.9, 2.82, 0.05),
+            start: new three.Vector3(side * 0.74, 2.68, 0.08),
             end: new three.Vector3()
           };
         });
         updateRibbons = () => {
           ribbons.forEach((ribbon) => {
-            swing.localToWorld(ribbon.end.set(ribbon.side * 0.16, -0.06, 0.1));
+            swing.localToWorld(ribbon.end.set(ribbon.side * 0.1, -1.12, 0.22));
             const directionX = ribbon.end.x - ribbon.start.x;
             const directionY = ribbon.end.y - ribbon.start.y;
             const length = Math.hypot(directionX, directionY) || 1;
-            const halfWidth = 0.09;
+            const halfWidth = 0.1;
             const offsetX = -directionY / length * halfWidth;
             const offsetY = directionX / length * halfWidth;
             for (let index = 0; index <= ribbonSegments; index += 1) {
@@ -503,8 +548,9 @@ function Contact() {
           camera.updateProjectionMatrix();
           requestFrame();
         };
-        resizeHandler = resize;
-        window.addEventListener('resize', resizeHandler, { passive: true });
+        resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(stage);
+        resize();
 
         contextLostHandler = (event) => {
           event.preventDefault();
@@ -543,16 +589,16 @@ function Contact() {
           pointerMoveHandler = (event) => {
             if (dragging && event.pointerId === activePointerId) {
               const rect = element.getBoundingClientRect();
-              targets.z = Math.max(-0.62, Math.min(0.62, dragOrigin.angleZ + ((event.clientX - dragOrigin.x) / rect.width) * 1.4));
-              targets.x = Math.max(-0.44, Math.min(0.44, dragOrigin.angleX - ((event.clientY - dragOrigin.y) / rect.height) * 0.9));
-              targets.y = Math.max(-0.3, Math.min(0.3, dragOrigin.angleY + ((event.clientX - dragOrigin.x) / rect.width) * 0.45));
+              setTarget('z', dragOrigin.angleZ + ((event.clientX - dragOrigin.x) / rect.width) * 1.4);
+              setTarget('x', dragOrigin.angleX - ((event.clientY - dragOrigin.y) / rect.height) * 0.9);
+              setTarget('y', dragOrigin.angleY + ((event.clientX - dragOrigin.x) / rect.width) * 0.45);
             } else if (!dragging) {
               const rect = element.getBoundingClientRect();
               const x = (event.clientX - rect.left) / rect.width;
               const y = (event.clientY - rect.top) / rect.height;
-              targets.z = (x - 0.5) * 0.12;
-              targets.x = (y - 0.5) * -0.08;
-              targets.y = (x - 0.5) * 0.1;
+              setTarget('z', (x - 0.5) * 0.12);
+              setTarget('x', (y - 0.5) * -0.08);
+              setTarget('y', (x - 0.5) * 0.1);
             }
             requestFrame();
           };
@@ -570,9 +616,9 @@ function Contact() {
 
           pointerLeaveHandler = () => {
             if (dragging) return;
-            targets.x = 0;
-            targets.y = 0;
-            targets.z = 0;
+            setTarget('x', 0);
+            setTarget('y', 0);
+            setTarget('z', 0);
             requestFrame();
           };
 
@@ -624,8 +670,8 @@ function Contact() {
     return () => {
       cancelled = true;
       observer?.disconnect();
+      resizeObserver?.disconnect();
       if (frameId) window.cancelAnimationFrame(frameId);
-      if (resizeHandler) window.removeEventListener('resize', resizeHandler);
 
       const element = renderer?.domElement;
       if (element) {
@@ -660,6 +706,7 @@ function Contact() {
         });
       }
       texture?.dispose();
+      fabricTexture?.dispose();
       if (renderer) {
         renderer.renderLists.dispose();
         renderer.dispose();
