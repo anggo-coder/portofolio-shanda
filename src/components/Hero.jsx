@@ -68,9 +68,9 @@ const Hero = () => {
         <div className='hero-visual-motion' ref={visualRef}>
           <ImageFrame
             className='hero-visual'
-            image={portfolioData.images.profileCover}
-            alt={portfolioData.images.profileCover.alt}
-            fallbackLabel={portfolioData.images.profile.fallbackLabel}
+            image={portfolioData.images.hero}
+            alt={portfolioData.images.hero.alt}
+            fallbackLabel={portfolioData.images.hero.fallbackLabel}
             caption={portfolioData.hero.visualLabel}
             priority
           />

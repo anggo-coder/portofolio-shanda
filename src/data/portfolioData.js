@@ -1,7 +1,17 @@
+import heroImage from '../assets/images/hero-bg.webp';
+import workImageOne from '../assets/images/work-1.webp';
+import workImageTwo from '../assets/images/work-2.webp';
+import workImageThree from '../assets/images/work-3.webp';
+
 const imageDirectory = 'src/assets/images';
 
 export const portfolioData = {
   images: {
+    hero: {
+      src: heroImage,
+      alt: 'Contoh: visual utama Hero Aulia Shanda',
+      fallbackLabel: 'Contoh: visual Hero belum tersedia.'
+    },
     profile: {
       src: `${imageDirectory}/aulia-shanda-profile.webp`,
       alt: 'Foto profil Aulia Shanda',
@@ -33,7 +43,7 @@ export const portfolioData = {
     subtitle: 'Mahasiswa Ilmu Komunikasi di UPN Veteran Jawa Timur.',
     primaryButton: 'Lihat kategori karya',
     secondaryButton: 'Hubungi Aulia',
-    visualLabel: 'Ilmu Komunikasi, UPN Veteran Jawa Timur'
+    visualLabel: 'Contoh: visual pembuka portofolio'
   },
   profile: {
     title: 'Profil',
@@ -68,13 +78,44 @@ export const portfolioData = {
   works: {
     kicker: 'Portofolio',
     title: 'Karya',
-    introduction: 'Pilih kategori untuk melihat karya yang akan ditampilkan.',
+    introduction: 'Contoh: pilih kategori untuk meninjau tampilan kartu karya.',
     categories: [
       { id: 'desain-visual', label: 'Desain Visual' },
       { id: 'video-konten', label: 'Video Konten' },
       { id: 'keahlian-bukti', label: 'Keahlian dan Bukti' }
     ],
-    items: [],
+    items: [
+      {
+        id: 'contoh-karya-1',
+        category: 'desain-visual',
+        title: 'Contoh karya 1',
+        summary: 'Contoh: deskripsi karya belum ditambahkan.',
+        image: {
+          src: workImageOne,
+          alt: 'Contoh: sampul karya pertama'
+        }
+      },
+      {
+        id: 'contoh-karya-2',
+        category: 'video-konten',
+        title: 'Contoh karya 2',
+        summary: 'Contoh: deskripsi karya belum ditambahkan.',
+        image: {
+          src: workImageTwo,
+          alt: 'Contoh: sampul karya kedua'
+        }
+      },
+      {
+        id: 'contoh-karya-3',
+        category: 'keahlian-bukti',
+        title: 'Contoh karya 3',
+        summary: 'Contoh: deskripsi karya belum ditambahkan.',
+        image: {
+          src: workImageThree,
+          alt: 'Contoh: sampul karya ketiga'
+        }
+      }
+    ],
     emptyMessage: 'Karya akan ditambahkan setelah materi pilihan siap dipublikasikan.'
   },
   contact: {

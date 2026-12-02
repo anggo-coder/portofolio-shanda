@@ -10,6 +10,7 @@ const imageUrls = import.meta.glob('../assets/images/*.{avif,jpg,jpeg,png,webp}'
 function resolveImageUrl(image) {
   const source = typeof image === 'string' ? image : image?.src;
   if (!source) return undefined;
+  if (source.startsWith('/')) return source;
 
   const filename = source.split('/').pop();
   return Object.entries(imageUrls).find(([path]) => path.endsWith(`/${filename}`))?.[1];
