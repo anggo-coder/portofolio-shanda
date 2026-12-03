@@ -37,14 +37,39 @@ const channelIcons = {
 
 function getAllowedChannelHref(href) {
   if (typeof href !== 'string') return '';
-  return /^(https:\/\/|mailto:|tel:)/i.test(href) ? href : '';
+
+  try {
+    const url = new URL(href);
+    return ['https:', 'mailto:', 'tel:'].includes(url.protocol)
+      && !url.username
+      && !url.password
+      ? href
+      : '';
+  } catch {
+    return '';
+  }
+}
+
+function getEmailAddress(href) {
+  const allowedHref = getAllowedChannelHref(href);
+  if (!allowedHref.startsWith('mailto:')) return '';
+  const address = allowedHref.slice(7).split('?')[0];
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) ? address : '';
 }
 
 function isAllowedEndpoint(endpoint) {
-  if (endpoint.startsWith('/') && !endpoint.startsWith('//')) return true;
+  if (typeof endpoint !== 'string') return false;
+  if (endpoint.startsWith('/') && !endpoint.startsWith('//')) {
+    try {
+      return new URL(endpoint, window.location.origin).origin === window.location.origin;
+    } catch {
+      return false;
+    }
+  }
 
   try {
-    return new URL(endpoint).protocol === 'https:';
+    const url = new URL(endpoint);
+    return url.protocol === 'https:' && !url.username && !url.password;
   } catch {
     return false;
   }
@@ -251,6 +276,10 @@ function Contact() {
   const [sceneError, setSceneError] = useState('');
   const [formStatus, setFormStatus] = useState('idle');
   const [formMessage, setFormMessage] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState('');
+  const [copyFailedEmail, setCopyFailedEmail] = useState('');
+  const [copyFeedback, setCopyFeedback] = useState('');
+  const copyResetTimerRef = useRef(null);
 
   useEffect(() => {
     setSceneReady(false);
@@ -356,9 +385,6 @@ function Contact() {
       try {
         const importedThree = await import('three');
         if (cancelled) return;
-        if (strapImageValue != null && !strapArtworkSource) {
-          throw new Error('The lanyard artwork must be an imported local image or an HTTPS URL.');
-        }
         three = importedThree;
 
         const styles = getComputedStyle(document.documentElement);
@@ -457,9 +483,8 @@ function Contact() {
               requestFrame();
             },
             undefined,
-            (error) => {
+            () => {
               if (cancelled) return;
-              console.error('Unable to load the lanyard artwork.', error);
               setSceneError(contact.lanyard.loadErrorMessage);
             }
           );
@@ -536,9 +561,8 @@ function Contact() {
               requestFrame();
             },
             undefined,
-            (error) => {
+            () => {
               if (cancelled) return;
-              console.error('Unable to load the ID card artwork.', error);
               setSceneError(contact.lanyard.loadErrorMessage);
             }
           );
@@ -841,7 +865,34 @@ function Contact() {
     };
   }, [contact, images, reducedMotion]);
 
-  useEffect(() => () => requestControllerRef.current?.abort(), []);
+  useEffect(() => () => {
+    requestControllerRef.current?.abort();
+    window.clearTimeout(copyResetTimerRef.current);
+  }, []);
+
+  const handleCopyEmail = async (email) => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopiedEmail(email);
+      setCopyFailedEmail('');
+      setCopyFeedback('Email tersalin ke papan klip.');
+      window.clearTimeout(copyResetTimerRef.current);
+      copyResetTimerRef.current = window.setTimeout(() => {
+        setCopiedEmail('');
+        setCopyFeedback('');
+      }, 2000);
+    } catch (error) {
+      console.error('Unable to copy the contact email.', error);
+      setCopiedEmail('');
+      setCopyFailedEmail(email);
+      setCopyFeedback('Email tidak dapat disalin. Pilih alamat email untuk menyalinnya.');
+      window.clearTimeout(copyResetTimerRef.current);
+      copyResetTimerRef.current = window.setTimeout(() => {
+        setCopyFailedEmail('');
+        setCopyFeedback('');
+      }, 4000);
+    }
+  };
 
   const handleFormChange = () => {
     if (formStatus === 'submitting') return;
@@ -858,22 +909,34 @@ function Contact() {
     const payload = {
       name: String(formData.get('name') || '').trim(),
       email: String(formData.get('email') || '').trim(),
-      message: String(formData.get('message') || '').trim()
+      message: String(formData.get('message') || '').trim(),
+      honeypot: String(formData.get('bot-field') || '').trim()
     };
 
-    if (!payload.name || !payload.email || !payload.message) {
+    if (payload.honeypot) {
       setFormStatus('error');
       setFormMessage(contact.form.validationMessage);
       return;
     }
 
-    const endpoint = contact.form.endpoint;
-    if (!endpoint) {
+    if (payload.name.length < 2) {
       setFormStatus('error');
-      setFormMessage(contact.form.endpointMissingMessage);
+      setFormMessage('Nama harus diisi minimal 2 karakter.');
       return;
     }
-    if (!isAllowedEndpoint(endpoint)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+      setFormStatus('error');
+      setFormMessage('Masukkan alamat email dengan format yang valid.');
+      return;
+    }
+    if (payload.message.length < 10) {
+      setFormStatus('error');
+      setFormMessage('Pesan harus berisi minimal 10 karakter.');
+      return;
+    }
+
+    const endpoint = contact.form.endpoint;
+    if (endpoint && !isAllowedEndpoint(endpoint)) {
       setFormStatus('error');
       setFormMessage(contact.form.endpointInvalidMessage);
       console.error('The contact endpoint must use HTTPS or a same-origin path.');
@@ -887,10 +950,23 @@ function Contact() {
     setFormMessage(contact.form.submittingMessage);
 
     try {
-      const response = await fetch(endpoint, {
+      const isCustomEndpoint = Boolean(endpoint);
+      const formValues = {
+        'form-name': 'contact',
+        name: payload.name,
+        email: payload.email,
+        message: payload.message
+      };
+      const response = await fetch(endpoint || '/', {
         method: contact.form.method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        headers: {
+          'Content-Type': isCustomEndpoint
+            ? 'application/json'
+            : 'application/x-www-form-urlencoded'
+        },
+        body: isCustomEndpoint
+          ? JSON.stringify({ name: payload.name, email: payload.email, message: payload.message })
+          : new URLSearchParams(formValues).toString(),
         signal: controller.signal
       });
       if (!response.ok) throw new Error(`Contact endpoint returned ${response.status}.`);
@@ -901,8 +977,20 @@ function Contact() {
     } catch (error) {
       if (error.name === 'AbortError') return;
       console.error('Unable to submit the contact form.', error);
-      setFormStatus('error');
-      setFormMessage(contact.form.errorMessage);
+      const emailChannel = contact.channels.find((channel) =>
+        channel.type === 'email' && getEmailAddress(channel.href)
+      );
+      if (emailChannel) {
+        const subject = encodeURIComponent(`Pesan dari ${payload.name}`);
+        const body = encodeURIComponent(`Nama: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`);
+        const mailto = getAllowedChannelHref(emailChannel.href).split('?')[0];
+        window.location.href = `${mailto}?subject=${subject}&body=${body}`;
+        setFormStatus('error');
+        setFormMessage('Pengiriman situs gagal. Aplikasi email dibuka sebagai pilihan cadangan.');
+      } else {
+        setFormStatus('error');
+        setFormMessage(contact.form.errorMessage);
+      }
     } finally {
       if (requestControllerRef.current === controller) {
         requestControllerRef.current = null;
@@ -953,33 +1041,54 @@ function Contact() {
             <div className="contact-channels">
               <h3>{contact.channelsTitle}</h3>
               {contact.channels.length ? (
-                <ul>
-                  {contact.channels.map((channel) => {
-                    const Icon = channelIcons[channel.type] || ExternalLink;
-                    const href = getAllowedChannelHref(channel.href);
-                    return (
-                      <li key={`${channel.type}-${channel.label}`}>
-                        {href ? (
-                          <a
-                            href={href}
-                            target={href.startsWith('https://') ? '_blank' : undefined}
-                            rel={href.startsWith('https://') ? 'noreferrer' : undefined}
-                          >
-                            <Icon aria-hidden="true" size={18} />
-                            <span>{channel.label}</span>
-                            <span className="contact-channel-value">{channel.value}</span>
-                          </a>
-                        ) : (
-                          <span className="contact-channel-unavailable">
-                            <Icon aria-hidden="true" size={18} />
-                            <span>{channel.label}</span>
-                            <span className="contact-channel-value">{channel.value}</span>
-                          </span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                <>
+                  <ul>
+                    {contact.channels.map((channel) => {
+                      const Icon = channelIcons[channel.type] || ExternalLink;
+                      const href = getAllowedChannelHref(channel.href);
+                      const emailAddress = getEmailAddress(href);
+                      return (
+                        <li className="contact-channel-item" key={`${channel.type}-${channel.label}`}>
+                          {href ? (
+                            <a
+                              href={href}
+                              target={href.startsWith('https://') ? '_blank' : undefined}
+                              rel={href.startsWith('https://') ? 'noopener noreferrer' : undefined}
+                            >
+                              <Icon aria-hidden="true" size={18} />
+                              <span>{channel.label}</span>
+                              <span className="contact-channel-value">{channel.value}</span>
+                            </a>
+                          ) : (
+                            <span className="contact-channel-unavailable">
+                              <Icon aria-hidden="true" size={18} />
+                              <span>{channel.label}</span>
+                              <span className="contact-channel-value">{channel.value}</span>
+                            </span>
+                          )}
+                          {channel.type === 'email' && emailAddress && (
+                            <button
+                              className="contact-copy-email"
+                              type="button"
+                              onClick={() => handleCopyEmail(emailAddress)}
+                            >
+                              {copiedEmail === emailAddress
+                                ? 'Email tersalin'
+                                : copyFailedEmail === emailAddress
+                                  ? 'Salin gagal'
+                                  : 'Salin email'}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {copyFeedback && (
+                    <p className="contact-copy-feedback" aria-live="polite">
+                      {copyFeedback}
+                    </p>
+                  )}
+                </>
               ) : (
                 <p className="contact-empty-state">{contact.channelsEmpty}</p>
               )}
@@ -991,7 +1100,27 @@ function Contact() {
             {!contact.form.endpoint && (
               <p className="contact-endpoint-notice">{contact.form.endpointNotice}</p>
             )}
-            <form className="contact-form" onSubmit={handleSubmit} onChange={handleFormChange}>
+            <form
+              className="contact-form"
+              name="contact"
+              method="POST"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
+              noValidate
+              onSubmit={handleSubmit}
+              onChange={handleFormChange}
+            >
+              <input type="hidden" name="form-name" value="contact" />
+              <div className="contact-honeypot" aria-hidden="true">
+                <label htmlFor="contact-bot-field">Jangan isi kolom ini</label>
+                <input
+                  autoComplete="off"
+                  id="contact-bot-field"
+                  name="bot-field"
+                  tabIndex={-1}
+                  type="text"
+                />
+              </div>
               <p className="contact-form-note" id="contact-form-note">{contact.form.formNote}</p>
               <div className="contact-field">
                 <label htmlFor="contact-name">{contact.form.nameLabel}</label>
@@ -1050,7 +1179,7 @@ function Contact() {
                 className="contact-feedback"
                 data-status={formStatus}
                 role={formStatus === 'error' ? 'alert' : 'status'}
-                aria-live={formStatus === 'error' ? 'assertive' : 'polite'}
+                aria-live="polite"
               >
                 {formMessage}
               </p>

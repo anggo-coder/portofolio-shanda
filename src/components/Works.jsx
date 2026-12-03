@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Filter, X } from 'lucide-react';
 import { usePortfolioData } from '../lib/portfolioDataContext';
+import { getVideoEmbedUrl } from '../lib/videoEmbed';
 import ImageFrame from './ImageFrame';
 import './Works.css';
 
@@ -19,6 +20,8 @@ function getExternalUrl(value) {
 function Works() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [activeWork, setActiveWork] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [failedVideoUrl, setFailedVideoUrl] = useState('');
   const closeButtonRef = useRef(null);
   const returnFocusRef = useRef(null);
   const { works } = usePortfolioData();
@@ -29,6 +32,16 @@ function Works() {
   const visibleWorks = activeCategory === 'all'
     ? works.items
     : works.items.filter((work) => work.category === activeCategory);
+  const dialogImages = activeWork
+    ? activeWork.gallery?.length
+      ? activeWork.gallery
+      : [getWorkImage(activeWork)]
+    : [];
+  const activeImage = dialogImages[activeImageIndex];
+  const activeWorkIsVideo = activeWork
+    && (activeWork.category === 'video-konten' || activeWork.type === 'Video Konten');
+  const videoUrl = activeWorkIsVideo ? getExternalUrl(activeWork.videoUrl) : null;
+  const videoEmbedUrl = videoUrl ? getVideoEmbedUrl(videoUrl) : null;
 
   useEffect(() => {
     if (!activeWork) return undefined;
@@ -49,16 +62,31 @@ function Works() {
     };
   }, [activeWork]);
 
+  useEffect(() => {
+    setActiveImageIndex(0);
+    setFailedVideoUrl('');
+  }, [activeWork?.id]);
+
   function openWork(work, event) {
     returnFocusRef.current = event.currentTarget;
     setActiveWork(work);
   }
 
   function handleDialogKeyDown(event) {
+    if (event.key === 'ArrowLeft' && dialogImages.length > 1) {
+      event.preventDefault();
+      setActiveImageIndex((index) => (index - 1 + dialogImages.length) % dialogImages.length);
+      return;
+    }
+    if (event.key === 'ArrowRight' && dialogImages.length > 1) {
+      event.preventDefault();
+      setActiveImageIndex((index) => (index + 1) % dialogImages.length);
+      return;
+    }
     if (event.key !== 'Tab') return;
 
     const focusableElements = Array.from(
-      event.currentTarget.querySelectorAll('a[href], button:not([disabled])')
+      event.currentTarget.querySelectorAll('a[href], button:not([disabled]), iframe')
     );
     const firstElement = focusableElements[0];
     const lastElement = focusableElements[focusableElements.length - 1];
@@ -176,13 +204,54 @@ function Works() {
             >
               <X aria-hidden="true" size={20} />
             </button>
-            <ImageFrame
-              className="works-dialog-image"
-              image={getWorkImage(activeWork)}
-              alt={getWorkImage(activeWork).alt || `Sampul karya ${activeWork.title}`}
-              fallbackLabel={`Contoh: sampul karya ${activeWork.title} belum tersedia.`}
-              variant="project"
-            />
+            <div className="works-dialog-gallery">
+              <ImageFrame
+                className="works-dialog-image"
+                image={activeImage}
+                alt={activeImage?.alt || `Sampul karya ${activeWork.title}`}
+                fallbackLabel={`Contoh: sampul karya ${activeWork.title} belum tersedia.`}
+                variant="project"
+              />
+              {dialogImages.length > 1 && (
+                <div className="works-gallery-controls" aria-label="Navigasi galeri karya">
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIndex(
+                      (index) => (index - 1 + dialogImages.length) % dialogImages.length
+                    )}
+                    aria-label="Gambar sebelumnya"
+                  >
+                    <span aria-hidden="true">‹</span>
+                  </button>
+                  <span aria-live="polite">
+                    Gambar {activeImageIndex + 1} dari {dialogImages.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveImageIndex(
+                      (index) => (index + 1) % dialogImages.length
+                    )}
+                    aria-label="Gambar berikutnya"
+                  >
+                    <span aria-hidden="true">›</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            {videoEmbedUrl && failedVideoUrl !== videoUrl && (
+              <iframe
+                className="works-video-embed"
+                src={videoEmbedUrl}
+                title={`Video karya ${activeWork.title}`}
+                width="560"
+                height="315"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                onError={() => setFailedVideoUrl(videoUrl)}
+              />
+            )}
             <p className="works-dialog-category">
               {works.categories.find((category) => category.id === activeWork.category)?.label || activeWork.category}
             </p>
@@ -203,15 +272,15 @@ function Works() {
                 </ul>
               </>
             )}
-            {getExternalUrl(activeWork.url) && (
+            {(activeWorkIsVideo ? videoUrl : getExternalUrl(activeWork.url)) && (
               <a
                 className="works-external-link"
-                href={getExternalUrl(activeWork.url)}
+                href={activeWorkIsVideo ? videoUrl : getExternalUrl(activeWork.url)}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <ExternalLink aria-hidden="true" size={18} />
-                Buka karya
+                {activeWorkIsVideo ? 'Buka video di platform' : 'Buka karya'}
               </a>
             )}
           </div>

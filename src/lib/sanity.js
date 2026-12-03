@@ -76,7 +76,12 @@ function getAllowedLink(value) {
   if (typeof value !== 'string') return '';
 
   try {
-    return ['https:', 'mailto:', 'tel:'].includes(new URL(value).protocol) ? value : '';
+    const url = new URL(value);
+    return ['https:', 'mailto:', 'tel:'].includes(url.protocol)
+      && !url.username
+      && !url.password
+      ? value
+      : '';
   } catch {
     return '';
   }
@@ -146,6 +151,7 @@ function mapPortfolioData(result) {
       detail: work.description || '',
       contribution: work.role || '',
       url: getAllowedLink(work.videoUrl) || getAllowedLink(work.evidence?.url),
+      videoUrl: getAllowedLink(work.videoUrl),
       cover,
       image: cover,
       gallery: (work.gallery || []).map(mapImage).filter(Boolean),

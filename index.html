@@ -16,6 +16,16 @@
     <title>Aulia Shanda | Portofolio</title>
   </head>
   <body>
+    <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+      <input type="hidden" name="form-name" value="contact" />
+      <label>
+        Jangan isi kolom ini
+        <input name="bot-field" tabindex="-1" />
+      </label>
+      <input name="name" />
+      <input name="email" />
+      <textarea name="message"></textarea>
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

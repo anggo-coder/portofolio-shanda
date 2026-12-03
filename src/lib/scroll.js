@@ -7,28 +7,51 @@ gsap.registerPlugin(ScrollTrigger);
 let globalLenis = null;
 
 export function initScroll() {
-  const lenis = new Lenis({
-    duration: 1.2,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: true,
-  });
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lenis = null;
+  let tickerCallback = null;
 
-  globalLenis = lenis;
+  const stopLenis = () => {
+    if (!lenis) return;
 
-  lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.remove(tickerCallback);
+    lenis.destroy();
+    if (globalLenis === lenis) globalLenis = null;
+    lenis = null;
+    tickerCallback = null;
+  };
 
-  gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-  });
+  const startLenis = () => {
+    if (lenis || motionPreference.matches) return;
 
-  gsap.ticker.lagSmoothing(0);
+    lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    globalLenis = lenis;
+    lenis.on('scroll', ScrollTrigger.update);
+
+    tickerCallback = (time) => lenis?.raf(time * 1000);
+    gsap.ticker.add(tickerCallback);
+    gsap.ticker.lagSmoothing(0);
+  };
+
+  const handleMotionPreferenceChange = () => {
+    if (motionPreference.matches) {
+      stopLenis();
+    } else {
+      startLenis();
+    }
+  };
+
+  motionPreference.addEventListener('change', handleMotionPreferenceChange);
+  startLenis();
 
   return {
-    lenis,
     destroy: () => {
-      gsap.ticker.remove(lenis.raf);
-      lenis.destroy();
-      globalLenis = null;
+      motionPreference.removeEventListener('change', handleMotionPreferenceChange);
+      stopLenis();
     },
   };
 }

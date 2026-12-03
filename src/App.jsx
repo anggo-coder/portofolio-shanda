@@ -37,7 +37,7 @@ export function App() {
   return (
     <PortfolioDataContext.Provider value={data}>
       <Nav />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         <Profile />
         <Roadmap />

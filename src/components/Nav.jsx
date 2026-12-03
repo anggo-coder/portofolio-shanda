@@ -44,12 +44,14 @@ const Nav = () => {
   const handleNavigate = (event, id) => {
     event.preventDefault();
     setActiveSection(id);
+    if (isMenuOpen) menuButtonRef.current?.focus();
     setIsMenuOpen(false);
     scrollToId(id);
   };
 
   return (
     <header className='navbar'>
+      <a className='skip-link' href='#main-content'>Lewati ke konten utama</a>
       <nav className='nav-inner' aria-label='Navigasi utama'>
         <div className='nav-mobile-controls'>
           <button
