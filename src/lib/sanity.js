@@ -31,6 +31,8 @@ const portfolioQuery = `{
     tagline,
     shortBio,
     longBio,
+    "cvFileUrl": cvFile.asset->url,
+    cvUrl,
     email,
     socialLinks[]{_key, label, url},
     heroImage{alt, asset},
@@ -88,13 +90,16 @@ function getAllowedLink(value) {
 }
 
 function getChannelType(label, href) {
-  const value = `${label} ${href}`.toLowerCase();
-  if (value.includes('mailto:') || value.includes('email')) return 'email';
-  if (value.includes('tel:') || value.includes('phone')) return 'phone';
-  if (value.includes('instagram')) return 'instagram';
+  const labelValue = label.toLowerCase();
+  const value = `${labelValue} ${href}`.toLowerCase();
+  if (labelValue.includes('linkedin')) return 'linkedin';
+  if (labelValue.includes('instagram')) return 'instagram';
+  if (labelValue.includes('email') || href.startsWith('mailto:')) return 'email';
+  if (labelValue.includes('phone') || href.startsWith('tel:')) return 'phone';
+  if (labelValue.includes('github')) return 'github';
+  if (labelValue.includes('youtube')) return 'youtube';
   if (value.includes('linkedin')) return 'linkedin';
-  if (value.includes('github')) return 'github';
-  if (value.includes('youtube')) return 'youtube';
+  if (value.includes('instagram')) return 'instagram';
   return 'website';
 }
 
@@ -113,9 +118,21 @@ function mapSocialLinks(settings) {
   (settings?.socialLinks || []).forEach(({ label, url }) => {
     const href = getAllowedLink(url);
     if (!label || !href) return;
-    channels.push({ type: getChannelType(label, href), label, value: url, href });
+    const type = getChannelType(label, href);
+    if (
+      (type === 'email' && !href.startsWith('mailto:'))
+      || (['linkedin', 'instagram'].includes(type) && !href.startsWith('https://'))
+    ) return;
+    channels.push({ type, label, value: url, href });
   });
-  return channels;
+
+  const primaryTypes = ['linkedin', 'instagram', 'email'];
+  const primaryChannels = primaryTypes.map((type) =>
+    channels.find((channel) => channel.type === type)
+      || portfolioData.contact.channels.find((channel) => channel.type === type)
+  );
+  const additionalChannels = channels.filter((channel) => !primaryTypes.includes(channel.type));
+  return [...primaryChannels.filter(Boolean), ...additionalChannels];
 }
 
 function mapPortfolioData(result) {
@@ -136,6 +153,8 @@ function mapPortfolioData(result) {
   const coverUpImage = mapImage(settings?.coverUpPhoto);
   const cardImage = mapImage(settings?.cardImage);
   const strapImage = mapImage(settings?.strapImage);
+  const cvFileUrl = getAllowedLink(settings?.cvFileUrl);
+  const cvUrl = getAllowedLink(settings?.cvUrl);
   const mappedCategories = categories.map((category) => ({
     id: category.slug || category._id,
     label: category.title
@@ -171,10 +190,14 @@ function mapPortfolioData(result) {
       id: item._id,
       period: item.period || '',
       title: item.title,
-      summary: item.summary || item.institution || '',
+      institution: item.institution || '',
+      summary: item.summary || '',
       detail: item.detail || ''
     }));
   const channels = mapSocialLinks(settings);
+  const roadmapItemsByType = Object.fromEntries(
+    portfolioData.roadmap.categories.map(({ id }) => [id, roadmapByType(id)])
+  );
 
   return {
     ...portfolioData,
@@ -203,19 +226,13 @@ function mapPortfolioData(result) {
       ? {
           ...portfolioData.profile,
           introduction: settings.shortBio || settings.longBio || portfolioData.profile.introduction,
-          highlights: [settings.role, settings.cardBatch].filter(Boolean)
+          cvFileUrl: cvFileUrl.startsWith('https://') ? cvFileUrl : '',
+          cvUrl: cvUrl.startsWith('https://') ? cvUrl : ''
         }
       : portfolioData.profile,
     roadmap: {
       ...portfolioData.roadmap,
-      education: {
-        ...portfolioData.roadmap.education,
-        items: roadmapByType('education')
-      },
-      achievements: {
-        ...portfolioData.roadmap.achievements,
-        items: roadmapByType('achievement')
-      }
+      items: roadmapItemsByType
     },
     works: {
       ...portfolioData.works,

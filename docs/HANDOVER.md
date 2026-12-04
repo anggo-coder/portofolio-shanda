@@ -14,14 +14,17 @@
 2. Ubah nama, peran, tagline, Bio Singkat, atau Bio Lengkap.
 3. Bio Singkat dibatasi 160 karakter. Gambar Hero wajib diisi; foto profil dan foto cover-up bersifat opsional.
 4. Isi **Alt text** untuk setiap gambar. Teks ini menjelaskan gambar kepada orang yang memakai pembaca layar.
-5. Ubah isi kartu ID melalui Nama di Kartu, Peran di Kartu, Angkatan di Kartu, dan URL QR Kartu. URL QR harus memakai HTTPS.
+5. Untuk menampilkan Resume / CV, unggah PDF pada **File Resume / CV (PDF)**. Jika file belum dapat diunggah, isi **URL Cadangan Resume / CV** dengan tautan HTTPS. Situs memakai file PDF jika keduanya terisi.
+6. Ubah isi kartu ID melalui Nama di Kartu, Peran di Kartu, Angkatan di Kartu, dan URL QR Kartu. URL QR harus memakai HTTPS.
+7. Isi Email untuk menampilkan kanal email. Tambahkan tautan sosial berlabel **LinkedIn** dan **Instagram** dengan URL HTTPS. Kanal yang belum dikonfirmasi akan tampil sebagai contoh nonaktif.
 
-### Mengelola pendidikan dan log prestasi
+### Mengelola riwayat hidup
 
-1. Pilih **Pendidikan dan Log Prestasi**, lalu buat dokumen baru.
-2. Pilih jenis **Pendidikan** atau **Log Prestasi**, kemudian isi judul dan informasi yang relevan seperti periode, institusi, ringkasan, atau detail.
-3. Isi Urutan dengan angka bulat jika ingin mengatur posisi item. Simpan perubahan dengan **Publish**.
-4. Untuk menghapus item, buka dokumen yang dimaksud dan pilih **Delete** dari menu dokumen. Penghapusan berlaku langsung, jadi pastikan itemnya benar.
+1. Pilih **Riwayat Hidup**, lalu buat dokumen baru.
+2. Pilih salah satu jenis: **Pendidikan**, **Pengalaman Kerja**, **Organisasi**, atau **Pencapaian / Prestasi**.
+3. Isi judul, periode, institusi atau organisasi, ringkasan, dan detail yang sesuai. Isi Urutan dengan angka bulat jika ingin mengatur posisi item.
+4. Simpan perubahan dengan **Publish**.
+5. Untuk menghapus item, buka dokumen yang dimaksud dan pilih **Delete** dari menu dokumen. Penghapusan berlaku langsung, jadi pastikan itemnya benar.
 
 ### Mengunggah karya
 

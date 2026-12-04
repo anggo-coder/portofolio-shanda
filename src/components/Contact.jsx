@@ -35,12 +35,17 @@ const channelIcons = {
   website: Globe
 };
 
-function getAllowedChannelHref(href) {
+function getAllowedChannelHref(href, type) {
   if (typeof href !== 'string') return '';
 
   try {
     const url = new URL(href);
-    return ['https:', 'mailto:', 'tel:'].includes(url.protocol)
+    const protocolIsValid = type === 'email'
+      ? url.protocol === 'mailto:'
+      : ['linkedin', 'instagram'].includes(type)
+        ? url.protocol === 'https:'
+        : ['https:', 'mailto:', 'tel:'].includes(url.protocol);
+    return protocolIsValid
       && !url.username
       && !url.password
       ? href
@@ -983,7 +988,7 @@ function Contact() {
       if (emailChannel) {
         const subject = encodeURIComponent(`Pesan dari ${payload.name}`);
         const body = encodeURIComponent(`Nama: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`);
-        const mailto = getAllowedChannelHref(emailChannel.href).split('?')[0];
+        const mailto = getAllowedChannelHref(emailChannel.href, 'email').split('?')[0];
         window.location.href = `${mailto}?subject=${subject}&body=${body}`;
         setFormStatus('error');
         setFormMessage('Pengiriman situs gagal. Aplikasi email dibuka sebagai pilihan cadangan.');
@@ -1045,7 +1050,7 @@ function Contact() {
                   <ul>
                     {contact.channels.map((channel) => {
                       const Icon = channelIcons[channel.type] || ExternalLink;
-                      const href = getAllowedChannelHref(channel.href);
+                      const href = getAllowedChannelHref(channel.href, channel.type);
                       const emailAddress = getEmailAddress(href);
                       return (
                         <li className="contact-channel-item" key={`${channel.type}-${channel.label}`}>

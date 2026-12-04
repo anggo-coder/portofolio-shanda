@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity';
 
 export default defineType({
   name: 'roadmapItem',
-  title: 'Pendidikan dan Log Prestasi',
+  title: 'Riwayat Hidup',
   type: 'document',
   fields: [
     defineField({
@@ -12,7 +12,9 @@ export default defineType({
       options: {
         list: [
           { title: 'Pendidikan', value: 'education' },
-          { title: 'Log Prestasi', value: 'achievement' },
+          { title: 'Pengalaman Kerja', value: 'workExperience' },
+          { title: 'Organisasi', value: 'organization' },
+          { title: 'Pencapaian / Prestasi', value: 'achievement' },
         ],
         layout: 'dropdown',
       },

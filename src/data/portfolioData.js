@@ -32,7 +32,7 @@ export const portfolioData = {
     links: [
       { id: 'beranda', label: 'Beranda' },
       { id: 'profil', label: 'Profil' },
-      { id: 'roadmap', label: 'Pendidikan' },
+      { id: 'roadmap', label: 'Riwayat Hidup' },
       { id: 'karya', label: 'Karya' },
       { id: 'kontak', label: 'Hubungi' }
     ]
@@ -46,32 +46,34 @@ export const portfolioData = {
   profile: {
     title: 'Profil',
     introduction: 'Aulia Shanda menempuh studi Ilmu Komunikasi di UPN Veteran Jawa Timur. Halaman ini merangkum pendidikan dan karya yang akan ditampilkan.',
-    highlights: [
-      'Ilmu Komunikasi',
-      'UPN Veteran Jawa Timur',
-      'Angkatan 2024'
-    ]
+    cvFileUrl: '',
+    cvUrl: ''
   },
   roadmap: {
-    title: 'Pendidikan dan Log Prestasi',
-    introduction: 'Riwayat pendidikan dan catatan prestasi Aulia Shanda.',
-    education: {
-      title: 'Pendidikan',
-      items: [
+    title: 'Riwayat Hidup',
+    introduction: 'Pilih kategori untuk meninjau riwayat hidup.',
+    categories: [
+      { id: 'education', label: 'Pendidikan' },
+      { id: 'workExperience', label: 'Pengalaman Kerja' },
+      { id: 'organization', label: 'Organisasi' },
+      { id: 'achievement', label: 'Pencapaian / Prestasi' }
+    ],
+    items: {
+      education: [
         {
           id: 'ilmu-komunikasi',
           period: 'Angkatan 2024',
           title: 'Ilmu Komunikasi',
-          summary: 'UPN Veteran Jawa Timur',
+          institution: 'UPN Veteran Jawa Timur',
+          summary: '',
           detail: 'Menempuh studi Ilmu Komunikasi di UPN Veteran Jawa Timur.'
         }
-      ]
+      ],
+      workExperience: [],
+      organization: [],
+      achievement: []
     },
-    achievements: {
-      title: 'Log Prestasi',
-      items: [],
-      emptyMessage: 'Belum ada catatan prestasi untuk ditampilkan.'
-    }
+    emptyMessage: 'Contoh: riwayat untuk kategori ini belum ditambahkan.'
   },
   works: {
     kicker: 'Portofolio',
@@ -121,7 +123,11 @@ export const portfolioData = {
     invitation: 'Informasi kontak publik akan ditambahkan setelah disetujui Aulia.',
     channelsTitle: 'Kanal kontak',
     formTitle: 'Kirim pesan',
-    channels: [],
+    channels: [
+      { type: 'linkedin', label: 'LinkedIn', value: 'Contoh: belum dikonfirmasi', href: '' },
+      { type: 'instagram', label: 'Instagram', value: 'Contoh: belum dikonfirmasi', href: '' },
+      { type: 'email', label: 'Email', value: 'Contoh: belum dikonfirmasi', href: '' }
+    ],
     channelsEmpty: 'Kanal kontak publik akan ditambahkan setelah dikonfirmasi.',
     lanyard: {
       label: 'Kartu profil',

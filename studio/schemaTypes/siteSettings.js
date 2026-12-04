@@ -34,6 +34,18 @@ export default defineType({
       validation: (Rule) => Rule.max(160),
     }),
     defineField({ name: 'longBio', title: 'Bio Lengkap', type: 'text', rows: 6 }),
+    defineField({
+      name: 'cvFile',
+      title: 'File Resume / CV (PDF)',
+      type: 'file',
+      options: { accept: '.pdf' },
+    }),
+    defineField({
+      name: 'cvUrl',
+      title: 'URL Cadangan Resume / CV',
+      type: 'url',
+      validation: (Rule) => Rule.uri({ scheme: ['https'] }),
+    }),
     imageField('profilePhoto', 'Foto Profil', 'Foto profil; alt text wajib.'),
     imageField('coverUpPhoto', 'Foto Cover-Up', 'Foto lapisan cover-up; alt text wajib.'),
     defineField({ name: 'cardName', title: 'Nama di Kartu', type: 'string' }),

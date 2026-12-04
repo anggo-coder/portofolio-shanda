@@ -1,20 +1,18 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { usePortfolioData } from '../lib/portfolioDataContext';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import './Roadmap.css';
-
-gsap.registerPlugin(ScrollTrigger);
 
 function Roadmap() {
   const sectionRef = useRef(null);
   const reducedMotion = useReducedMotion();
   const { roadmap } = usePortfolioData();
-  const groups = [
-    { id: 'education', ...roadmap.education },
-    { id: 'achievements', ...roadmap.achievements }
-  ];
+  const [activeCategory, setActiveCategory] = useState('education');
+  const activeCategoryLabel = roadmap.categories.find(
+    (category) => category.id === activeCategory
+  )?.label;
+  const activeItems = roadmap.items[activeCategory] || [];
 
   useEffect(() => {
     if (reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -22,26 +20,18 @@ function Roadmap() {
     }
 
     const context = gsap.context(() => {
+      const cards = gsap.utils.toArray('.roadmap-card');
+      if (!cards.length) return;
+
       gsap.fromTo(
-        '.roadmap-card, .roadmap-empty',
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.14,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '.roadmap-columns',
-            start: 'top 85%',
-            once: true
-          }
-        }
+        cards,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.35, stagger: 0.06, ease: 'power2.out' }
       );
     }, sectionRef);
 
     return () => context.revert();
-  }, [reducedMotion]);
+  }, [activeCategory, reducedMotion]);
 
   return (
     <section id="roadmap" className="roadmap" ref={sectionRef}>
@@ -49,32 +39,38 @@ function Roadmap() {
         <h2>{roadmap.title}</h2>
         <p>{roadmap.introduction}</p>
       </header>
-      <div className="roadmap-columns">
-        {groups.map((group) => (
-          <section className="roadmap-group" key={group.id} aria-labelledby={`roadmap-${group.id}`}>
-            <h3 id={`roadmap-${group.id}`} className="roadmap-group-title">{group.title}</h3>
-            <ol className="roadmap-list" aria-label={group.title}>
-              {group.items.length ? (
-                group.items.map((step) => (
-                  <li className="roadmap-item" key={step.id}>
-                    <span className="roadmap-marker" aria-hidden="true" />
-                    <article className="roadmap-card">
-                      <p className="roadmap-period">{step.period}</p>
-                      <h4>{step.title}</h4>
-                      <p className="roadmap-summary">{step.summary}</p>
-                      <p className="roadmap-detail">{step.detail}</p>
-                    </article>
-                  </li>
-                ))
-              ) : (
-                <li className="roadmap-item">
-                  <span className="roadmap-marker" aria-hidden="true" />
-                  <p className="roadmap-empty">{group.emptyMessage}</p>
-                </li>
-              )}
-            </ol>
-          </section>
+      <div className="roadmap-filters" role="group" aria-label="Kategori riwayat hidup">
+        {roadmap.categories.map((category) => (
+          <button
+            type="button"
+            className="roadmap-filter"
+            aria-pressed={activeCategory === category.id}
+            key={category.id}
+            onClick={() => setActiveCategory(category.id)}
+          >
+            {category.label}
+          </button>
         ))}
+      </div>
+      <div className="roadmap-content" aria-live="polite" aria-atomic="true">
+        {activeItems.length ? (
+          <ol className="roadmap-list" aria-label={activeCategoryLabel}>
+            {activeItems.map((step) => (
+              <li className="roadmap-item" key={step.id}>
+                <span className="roadmap-marker" aria-hidden="true" />
+                <article className="roadmap-card">
+                  <p className="roadmap-period">{step.period}</p>
+                  <h3>{step.institution || step.title}</h3>
+                  {step.institution && <p className="roadmap-position">{step.title}</p>}
+                  {step.summary && <p className="roadmap-summary">{step.summary}</p>}
+                  {step.detail && <p className="roadmap-detail">{step.detail}</p>}
+                </article>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="roadmap-empty">{roadmap.emptyMessage}</p>
+        )}
       </div>
     </section>
   );
